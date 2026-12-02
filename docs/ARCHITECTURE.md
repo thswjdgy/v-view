@@ -8,7 +8,7 @@
 |---|---|---|---|
 | Presentation | `lib/ui/` | 사용자 눈에 보이는 화면과 위젯만 담당한다 | 홈·세션설정·확인·면접·리포트·히스토리 화면 + 공통 위젯 |
 | Application | `lib/state/` | 화면과 데이터 사이의 상태·흐름을 조율한다 | 5개 Riverpod StateNotifier (세션입력/면접/시선/리포트/히스토리) |
-| Domain | `lib/domain/` | 앱의 핵심 규칙과 데이터 모양을 정의한다 | 5개 Entity (SessionInput·InterviewQuestion·GazeMetrics·SessionReport·SessionHistoryItem) |
+| Domain | `lib/domain/` | 앱의 핵심 규칙과 데이터 모양을 정의한다 | Entity (SessionInput·InterviewQuestion·GazeMetrics·SessionReport·SessionHistoryItem 등) + 순수 계산 규칙 (GazeCalculator 1초 규칙·ReportScores·PracticeStats·QuestionBank) |
 | Data | `lib/data/` | 외부 시스템(API·DB·ML Kit)과 실제로 통신한다 | HiveService, ClaudeApiService, GazeAnalyzer, CameraFrameConverter |
 
 ---
@@ -18,7 +18,7 @@
 | 기능 | Presentation | Application | Domain | Data |
 |---|---|---|---|---|
 | AI 질문 생성 | `InterviewScreen`이 질문 카드 표시, 답변 제출 시 꼬리질문 자동 노출 | `InterviewNotifier`가 질문 요청 → 답변 저장 → 꼬리질문 자동 트리거 | `InterviewQuestion` 엔티티 (질문·답변 한 쌍) | `ClaudeApiService`가 Dio로 OpenAI gpt-4o-mini HTTP 호출 |
-| 시선 분석 | `InterviewScreen`이 카메라 뱃지(응시율 %) 표시 | `GazeNotifier`가 프레임 수집 + 1000ms 연속 임계값으로 분산 횟수 계산 | `GazeMetrics` 엔티티 (응시율·분산횟수·최대분산시간) | `GazeAnalyzer`(ML Kit FaceDetector), `CameraFrameConverter`(CameraImage→InputImage 변환) |
+| 시선 분석 | `InterviewScreen`이 카메라 뱃지(응시율 %) 표시 | `GazeNotifier`가 프레임 수집, 3초 이탈 시 실시간 경고 | `GazeCalculator`가 1000ms 연속 임계값으로 분산 횟수 계산 → `GazeMetrics` (응시율·분산횟수·최대분산시간) | `GazeAnalyzer`(ML Kit FaceDetector), `CameraFrameConverter`(CameraImage→InputImage 변환) |
 | 피드백 리포트 | `ReportScreen`이 파이차트 → 개선포인트 TOP3 → Q&A 순서로 렌더링 | `ReportNotifier`가 AI 피드백 요청, 실패 시 시선 지표만으로 fallback | `SessionReport`·`ImprovementPoint` 엔티티 | `ClaudeApiService`(AI 피드백), `ReportLocalDatasource`+`HistoryLocalDatasource`(Hive 저장) |
 
 ---
@@ -92,7 +92,7 @@ lib/
         ├── ai/
         │   └── claude_api_service.dart # Dio로 OpenAI gpt-4o-mini 호출 (질문·꼬리질문·피드백)
         └── gaze/
-            ├── gaze_analyzer.dart     # ML Kit FaceDetector로 시선 판정
+            ├── gaze_analyzer.dart     # ML Kit FaceDetector로 프레임별 시선 판정 (지표 계산은 domain/gaze/gaze_calculator.dart)
             └── camera_frame_converter.dart # CameraImage → ML Kit InputImage 변환
 ```
 
