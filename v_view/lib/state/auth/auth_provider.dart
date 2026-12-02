@@ -71,4 +71,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
     await _service.signOut();
     state = const AuthState();
   }
+
+  /// 비밀번호 재설정 메일. 실패하면 사용자용 문구를 담은 Exception 을 던진다.
+  Future<void> sendPasswordReset(String email) => _service.sendPasswordReset(email);
+
+  /// 화면을 옮길 때 이전 화면의 오류 문구가 남지 않게 한다.
+  void clearError() {
+    if (state.errorMessage != null || state.status == AuthStatus.error) {
+      state = const AuthState();
+    }
+  }
 }

@@ -10,6 +10,7 @@ class SessionInputLocalDatasource {
       'position': input.position,
       'company': input.company,
       'selfIntroduction': input.selfIntroduction,
+      'style': input.style.index,
     });
   }
 
@@ -25,6 +26,7 @@ class SessionInputLocalDatasource {
       position: raw['position'] as String,
       company: raw['company'] as String,
       selfIntroduction: raw['selfIntroduction'] as String,
+      style: InterviewerStyle.values[(raw['style'] as int?) ?? 0],
     );
   }
 }

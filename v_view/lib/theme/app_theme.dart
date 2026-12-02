@@ -67,6 +67,9 @@ abstract final class AppColors {
   static const onInverseSurface = Color(0xFFEEF0FF);
   static const surfaceTint      = Color(0xFF006B58);
 
+  // 경고/보통 등급 (주황) — 리포트 지표, 참고용 배너
+  static const warning = Color(0xFFFF9600);
+
   // 버튼 3D-그림자 (하단 4px press 효과에 사용)
   static const primaryShadow   = Color(0xFF00967C); // primaryContainer 보다 20% 어둡게
   static const secondaryShadow = Color(0xFFD44F54);
@@ -76,41 +79,60 @@ abstract final class AppColors {
 }
 
 // ── 타이포그래피 ───────────────────────────────────────────────────────────
-// Heading : Plus Jakarta Sans (700/800)
+// Heading : Plus Jakarta Sans (700/800) — 한글은 시스템 고딕으로 대체 렌더링
 // Body    : Be Vietnam Pro  (400/500)
-// Source  : designex/code.html fontSize config
+//
+// 화면에서는 fontSize 를 직접 쓰지 말고 아래 역할을 골라 쓴다 (context.text.xxx).
+// 크기는 11·12·13·14·15·16·18·20·24·28·36·44 열두 가지만 쓴다 (한글 모바일 UI 기준).
+//
+//   displayLarge   44  리포트 총점 같은 핵심 숫자
+//   displayMedium  36  로그인 워드마크, 큰 통계 숫자
+//   displaySmall   28  페이지 대표 제목
+//   headlineLarge  24  인사말·히어로 문구, 앱바 워드마크
+//   headlineMedium 20  화면 소제목, 면접 질문 본문, 통계 값
+//   headlineSmall  18  섹션 제목, 빈 상태 제목
+//   titleLarge     16  카드 제목, 폼 라벨, 세그먼트 버튼
+//   titleMedium    15  리스트 항목 제목, 강조 문구
+//   titleSmall     14  작은 소제목, 지표 값
+//   bodyLarge      16  입력 텍스트, 긴 설명
+//   bodyMedium     14  기본 본문
+//   bodySmall      13  보조 설명 (기본 색: onSurfaceVariant)
+//   labelLarge     14  텍스트 버튼
+//   labelMedium    12  칩, 굵은 캡션
+//   labelSmall     11  하단 탭 라벨, 차트 축, 아주 작은 캡션
 
 TextTheme buildAppTextTheme() {
   final j = GoogleFonts.plusJakartaSans;
   final v = GoogleFonts.beVietnamPro;
   const c = AppColors.onSurface;
+  const muted = AppColors.onSurfaceVariant;
 
   return TextTheme(
-    // display — Plus Jakarta Sans 800, letterSpacing -2%
-    displayLarge:  j(fontSize: 40, fontWeight: FontWeight.w800, height: 1.30, letterSpacing: -0.80, color: c),
-    displayMedium: j(fontSize: 32, fontWeight: FontWeight.w800, height: 1.25, letterSpacing: -0.64, color: c),
-    displaySmall:  j(fontSize: 28, fontWeight: FontWeight.w800, height: 1.28, letterSpacing: -0.28, color: c),
+    displayLarge:  j(fontSize: 44, fontWeight: FontWeight.w800, height: 1.10, letterSpacing: -1.0, color: c),
+    displayMedium: j(fontSize: 36, fontWeight: FontWeight.w800, height: 1.15, letterSpacing: -0.8, color: c),
+    displaySmall:  j(fontSize: 28, fontWeight: FontWeight.w800, height: 1.25, letterSpacing: -0.4, color: c),
 
-    // headline — Plus Jakarta Sans 700
-    headlineLarge:  j(fontSize: 24, fontWeight: FontWeight.w700, height: 1.33, color: c),
-    headlineMedium: j(fontSize: 20, fontWeight: FontWeight.w700, height: 1.40, color: c),
-    headlineSmall:  j(fontSize: 18, fontWeight: FontWeight.w700, height: 1.44, color: c),
+    headlineLarge:  j(fontSize: 24, fontWeight: FontWeight.w800, height: 1.35, letterSpacing: -0.3, color: c),
+    headlineMedium: j(fontSize: 20, fontWeight: FontWeight.w800, height: 1.40, letterSpacing: -0.2, color: c),
+    headlineSmall:  j(fontSize: 18, fontWeight: FontWeight.w800, height: 1.40, color: c),
 
-    // title — Plus Jakarta Sans 700 (label-bold 역할)
-    titleLarge:  j(fontSize: 16, fontWeight: FontWeight.w700, height: 1.50, color: c),
-    titleMedium: j(fontSize: 14, fontWeight: FontWeight.w700, height: 1.43, color: c),
-    titleSmall:  j(fontSize: 12, fontWeight: FontWeight.w700, height: 1.33, color: c),
+    titleLarge:  j(fontSize: 16, fontWeight: FontWeight.w700, height: 1.45, color: c),
+    titleMedium: j(fontSize: 15, fontWeight: FontWeight.w700, height: 1.45, color: c),
+    titleSmall:  j(fontSize: 14, fontWeight: FontWeight.w700, height: 1.40, color: c),
 
-    // body — Be Vietnam Pro
-    bodyLarge:  v(fontSize: 18, fontWeight: FontWeight.w400, height: 1.56, color: c),
-    bodyMedium: v(fontSize: 16, fontWeight: FontWeight.w400, height: 1.50, color: c),
-    bodySmall:  v(fontSize: 14, fontWeight: FontWeight.w400, height: 1.57, color: c),
+    bodyLarge:  v(fontSize: 16, fontWeight: FontWeight.w400, height: 1.55, color: c),
+    bodyMedium: v(fontSize: 14, fontWeight: FontWeight.w400, height: 1.55, color: c),
+    bodySmall:  v(fontSize: 13, fontWeight: FontWeight.w400, height: 1.50, color: muted),
 
-    // label
-    labelLarge:  j(fontSize: 14, fontWeight: FontWeight.w700, height: 1.43, color: c),
-    labelMedium: v(fontSize: 12, fontWeight: FontWeight.w500, height: 1.33, color: c),
-    labelSmall:  v(fontSize: 10, fontWeight: FontWeight.w500, height: 1.60, color: c),
+    labelLarge:  j(fontSize: 14, fontWeight: FontWeight.w700, height: 1.30, color: c),
+    labelMedium: v(fontSize: 12, fontWeight: FontWeight.w700, height: 1.30, color: c),
+    labelSmall:  v(fontSize: 11, fontWeight: FontWeight.w600, height: 1.30, color: muted),
   );
+}
+
+/// `Theme.of(context).textTheme` 축약. 예) `context.text.bodySmall`
+extension AppTextContext on BuildContext {
+  TextTheme get text => Theme.of(this).textTheme;
 }
 
 // ── ColorScheme (Material 3 전체 역할 직접 지정) ───────────────────────────

@@ -8,6 +8,9 @@ class SessionHistoryItem {
   final String company;
   final double gazeRate;
   final int distractionCount;
+
+  /// 시선 분산 총 시간(초). 이 필드가 생기기 전 기록은 0.
+  final double totalDistractionSeconds;
   final int totalQuestions;
   final int totalDurationSeconds;
 
@@ -19,6 +22,7 @@ class SessionHistoryItem {
     required this.company,
     required this.gazeRate,
     required this.distractionCount,
+    this.totalDistractionSeconds = 0,
     required this.totalQuestions,
     required this.totalDurationSeconds,
   });

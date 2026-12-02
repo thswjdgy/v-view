@@ -64,6 +64,7 @@ class ReportNotifier extends StateNotifier<ReportState> {
     required List<QuestionAnswer> qaList,
     required GazeMetrics gazeMetrics,
     required int totalDurationSeconds,
+    InterviewerStyle style = InterviewerStyle.standard,
   }) async {
     state = state.copyWith(phase: ReportPhase.generating);
     final id = _uuid.v4();
@@ -72,10 +73,15 @@ class ReportNotifier extends StateNotifier<ReportState> {
     bool aiFeedbackAvailable = true;
 
     try {
-      improvements = await _api.generateFeedback(
+      final feedback = await _api.generateFeedback(
         qaList: qaList,
         gazeMetrics: gazeMetrics,
+        style: style,
       );
+      improvements = feedback.improvements.isEmpty
+          ? _fallbackImprovements(gazeMetrics)
+          : feedback.improvements;
+      qaList = withAiResults(qaList, feedback.summaries, feedback.evaluations);
     } on Exception {
       aiFeedbackAvailable = false;
       improvements = _fallbackImprovements(gazeMetrics);
@@ -102,6 +108,7 @@ class ReportNotifier extends StateNotifier<ReportState> {
       company: company,
       gazeRate: gazeMetrics.gazeRate,
       distractionCount: gazeMetrics.distractionCount,
+      totalDistractionSeconds: gazeMetrics.totalDistractionSeconds,
       totalQuestions: qaList.length,
       totalDurationSeconds: totalDurationSeconds,
     ));
@@ -110,6 +117,27 @@ class ReportNotifier extends StateNotifier<ReportState> {
   }
 
   SessionReport? loadById(String id) => _reportRepo.load(id);
+
+  /// Q&A 에 AI 요약·평가를 순서대로 붙인다. 답변이 비어 있으면 붙이지 않는다.
+  static List<QuestionAnswer> withAiResults(
+    List<QuestionAnswer> qaList,
+    List<String?> summaries, [
+    List<AnswerEvaluation?> evaluations = const [],
+  ]) {
+    return [
+      for (var i = 0; i < qaList.length; i++)
+        () {
+          final empty = qaList[i].userAnswer.trim().isEmpty;
+          return QuestionAnswer(
+            question: qaList[i].question,
+            userAnswer: qaList[i].userAnswer,
+            answerDurationSeconds: qaList[i].answerDurationSeconds,
+            aiSummary: empty || i >= summaries.length ? null : summaries[i],
+            evaluation: empty || i >= evaluations.length ? null : evaluations[i],
+          );
+        }(),
+    ];
+  }
 
   // AI 실패 시 시선 지표만으로 최소 피드백 제공
   List<ImprovementPoint> _fallbackImprovements(GazeMetrics gaze) {

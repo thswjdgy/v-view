@@ -1,41 +1,58 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'data/local/hive_service.dart';
+import 'demo/demo_mode.dart';
 import 'state/auth/auth_provider.dart';
+import 'state/settings/settings_provider.dart';
 import 'theme/app_theme.dart';
 import 'ui/auth/login_screen.dart';
-import 'ui/home/home_screen.dart';
 import 'ui/onboarding/onboarding_screen.dart';
+import 'ui/shell/main_shell.dart';
+import 'widgets/v_bot_mascot.dart';
 
-// Legacy color constants — kept for screens not yet migrated
-const Color kPrimaryColor = AppColors.primaryContainer;
-const Color kSecondaryColor = AppColors.outlineVariant;
-const Color kTextColor = AppColors.onSurface;
-const Color kErrorColor = AppColors.error;
-const Color kSuccessColor = AppColors.primaryContainer;
-
-class VViewApp extends ConsumerWidget {
+class VViewApp extends StatelessWidget {
   const VViewApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authStateProvider);
-
+  Widget build(BuildContext context) {
     return MaterialApp(
       title: 'v-view',
       theme: AppTheme.light,
-      home: authState.when(
-        data: (user) {
-          if (user != null) return const HomeScreen();
-          final seen = HiveService.settingsBox
-                  .get('onboarding_seen', defaultValue: false) as bool;
-          return seen ? const LoginScreen() : const OnboardingScreen();
-        },
-        loading: () => const Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        ),
-        error: (e, _) => const LoginScreen(),
+      debugShowCheckedModeBanner: false,
+      // 기기 글꼴 크기 설정은 존중하되, 카드·버튼 레이아웃이 깨지지 않게 1.3배로 제한
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        minScaleFactor: 0.9,
+        maxScaleFactor: 1.3,
+        child: child!,
       ),
+      home: const AuthGate(),
+    );
+  }
+}
+
+/// 앱 루트 — 로그인 상태·온보딩 여부에 따라 화면을 바꾼다.
+/// 로그인/가입/로그아웃 화면에서 직접 이동하지 않고 여기 한 곳에서만 전환해
+/// "로그인했는데 안 넘어감", "로그아웃해도 그대로" 같은 꼬임을 막는다.
+class AuthGate extends ConsumerWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (kDemoMode) return const MainShell(); // 시연용: 로그인 생략
+    final authState = ref.watch(authStateProvider);
+    final seen = ref.watch(onboardingSeenProvider);
+
+    return authState.when(
+      data: (user) {
+        if (user != null) return const MainShell();
+        return seen ? const LoginScreen() : const OnboardingScreen();
+      },
+      loading: () => const Scaffold(
+        backgroundColor: AppColors.surface,
+        body: Center(
+          child: VBotMascot(size: 120, mood: VBotMood.happy, animate: true),
+        ),
+      ),
+      error: (e, _) => const LoginScreen(),
     );
   }
 }
