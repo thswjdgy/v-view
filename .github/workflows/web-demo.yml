@@ -1,26 +1,31 @@
-# 웹 데모를 GitHub Pages 에 배포한다 → https://thswjdgy.github.io/v-view/
-# 설치 없이 브라우저에서 바로 써볼 수 있게, 데모 모드(로그인·API 키 없이 예시 AI 응답)로 빌드한다.
-# 공개 웹 결과물에는 API 키를 넣지 않는다.
+# 웹 데모를 GitHub Pages 에 올린다 → https://thswjdgy.github.io/v-view/app/
+#
+# 이 저장소의 Pages 는 main 브랜치의 docs/ 폴더를 서비스한다 (발표 슬라이드·랜딩 페이지).
+# 기존 사이트를 건드리지 않도록 웹앱은 docs/app/ 에 넣는다.
+# main 에 앱 코드가 바뀌어 푸시되면 다시 빌드해 docs/app/ 을 갱신하는 커밋을 올린다.
+#
+# 설치 없이 바로 써볼 수 있게 데모 모드(로그인·API 키 없이 예시 AI 응답)로 빌드하고,
+# 공개 결과물이라 API 키는 넣지 않는다.
 name: Web Demo (GitHub Pages)
 
 on:
   push:
-    branches: [main, week9]
+    branches: [main]
+    paths:
+      - "v_view/**"
+      - ".github/workflows/web-demo.yml"
   workflow_dispatch:
 
 permissions:
-  contents: write # gh-pages 브랜치에 빌드 결과를 올린다
+  contents: write # docs/app 갱신 커밋
 
 concurrency:
   group: web-demo
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build-and-publish:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: v_view
     steps:
       - uses: actions/checkout@v4
 
@@ -30,18 +35,26 @@ jobs:
           flutter-version: 3.41.4
           cache: true
 
-      - run: flutter pub get
+      - name: 웹 데모 빌드
+        working-directory: v_view
+        run: |
+          flutter pub get
+          flutter build web --release --dart-define=VVIEW_DEMO=true --base-href /v-view/app/
 
-      # 저장소 이름이 주소 경로가 되므로 base-href 를 /v-view/ 로 맞춘다
-      - run: flutter build web --release --dart-define=VVIEW_DEMO=true --base-href /v-view/
+      - name: docs/app 에 복사 (CanvasKit 은 Google CDN 에서 받으므로 제외)
+        run: |
+          rm -rf docs/app
+          cp -r v_view/build/web docs/app
+          rm -rf docs/app/canvaskit
 
-      # 새로고침·직접 접근 시 404 대신 앱이 뜨게
-      - run: cp build/web/index.html build/web/404.html
-
-      - uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: v_view/build/web
-          publish_branch: gh-pages
-          force_orphan: true
-          commit_message: "deploy: 웹 데모"
+      - name: 바뀌었으면 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/app
+          if git diff --cached --quiet; then
+            echo "웹 데모 변경 없음"
+          else
+            git commit -m "deploy: 웹 데모 갱신 (${GITHUB_SHA::7})"
+            git push
+          fi
