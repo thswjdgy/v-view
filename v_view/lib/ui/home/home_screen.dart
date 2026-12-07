@@ -98,7 +98,7 @@ class HomeScreen extends ConsumerWidget {
             const SizedBox(height: 28),
             SectionHeader(
               title: '최근 연습 기록',
-              actionLabel: '전체보기',
+              actionLabel: recent.isEmpty ? null : '전체보기',
               onAction: onViewAllHistory,
             ),
             const SizedBox(height: 12),
@@ -203,27 +203,35 @@ class _WeeklyGoalCard extends StatelessWidget {
                   children: [
                     Text('최근 평균 점수', style: context.text.bodySmall),
                     const SizedBox(height: 6),
+                    if (avgScore == 0)
+                      // 기록이 없으면 큰 "—" 대신 안내
+                      Text(
+                        '첫 연습을 마치면\n여기에 점수가 보여요',
+                        style: context.text.bodyMedium?.copyWith(
+                          color: AppColors.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      )
+                    else
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
                         Text(
-                          avgScore == 0 ? '-' : avgScore.toStringAsFixed(0),
+                          avgScore.toStringAsFixed(0),
                           style: context.text.displayMedium?.copyWith(
                             fontWeight: FontWeight.w900,
                             color: AppColors.primary,
                             height: 1,
                           ),
                         ),
-                        if (avgScore > 0) ...[
-                          const SizedBox(width: 3),
-                          Text(
-                            '점',
-                            style: context.text.titleLarge?.copyWith(
-                              color: AppColors.onSurfaceVariant,
-                            ),
+                        const SizedBox(width: 3),
+                        Text(
+                          '점',
+                          style: context.text.titleLarge?.copyWith(
+                            color: AppColors.onSurfaceVariant,
                           ),
-                        ],
+                        ),
                       ],
                     ),
                     const SizedBox(height: 12),

@@ -13,6 +13,8 @@ import '../../widgets/v_view_card.dart';
 import '../report/widgets/gaze_trend_chart.dart';
 import 'widgets/history_card.dart';
 import '../../widgets/keep_all_text.dart';
+import '../../widgets/v_view_button.dart';
+import '../session_setup/session_setup_screen.dart';
 
 /// 기록 탭 — 통계 요약 + 응시율 추이 + 유형 필터 + 세션 카드 목록.
 class HistoryListScreen extends ConsumerStatefulWidget {
@@ -315,9 +317,21 @@ class _EmptyView extends StatelessWidget {
               Text('아직 연습 기록이 없어요.', style: context.text.headlineSmall),
               const SizedBox(height: 8),
               KeepAllText(
-                '하단 "연습" 탭에서 첫 면접을 시작해보세요!',
+                '첫 모의 면접을 마치면 여기에 기록과 성장 추이가 쌓여요.',
                 textAlign: TextAlign.center,
                 style: context.text.bodyMedium?.copyWith(color: AppColors.onSurfaceVariant),
+              ),
+              const SizedBox(height: AppSpacing.xxl),
+              VViewButton(
+                label: '첫 면접 시작하기',
+                leadingIcon: Icons.mic_rounded,
+                expanded: false,
+                height: 48,
+                fontSize: 15,
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SessionSetupScreen()),
+                ),
               ),
             ],
           ),

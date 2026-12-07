@@ -22,6 +22,7 @@ import '../common/error_display.dart';
 import '../report/report_screen.dart';
 import 'widgets/timer_widget.dart';
 import '../../widgets/keep_all_text.dart';
+import '../../widgets/tappable.dart';
 
 /// 실시간 모의 면접 — designex/stitch_v_view_ai_interview_coach (3)/screen.png
 /// 전면 카메라 위에 질문 카드 / 답변 패널 / 마이크 중심 컨트롤 바를 띄운다.
@@ -901,7 +902,8 @@ class _MicButtonState extends State<_MicButton> with SingleTickerProviderStateMi
                     );
                   },
                 ),
-              GestureDetector(
+              Tappable(
+                label: widget.active ? '음성 답변 멈추기' : '음성으로 답변하기',
                 onTap: widget.enabled ? widget.onTap : null,
                 child: Container(
                   width: 64,
@@ -1047,7 +1049,8 @@ class _GlassIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Tappable(
+      label: '면접 종료',
       onTap: onTap,
       child: Container(
         width: 42,
@@ -1131,7 +1134,7 @@ class _StatusBanner extends StatelessWidget {
       ),
     );
     if (onTap == null) return banner;
-    return GestureDetector(onTap: onTap, child: banner);
+    return Tappable(label: '$message. 설정 열기', onTap: onTap, child: banner);
   }
 }
 

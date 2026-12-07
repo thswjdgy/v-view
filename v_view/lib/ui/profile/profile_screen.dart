@@ -10,6 +10,8 @@ import '../../widgets/v_bot_mascot.dart';
 import '../../widgets/v_view_button.dart';
 import '../../widgets/v_view_card.dart';
 import '../../widgets/keep_all_text.dart';
+import '../../widgets/tappable.dart';
+import '../../demo/demo_mode.dart';
 
 const kAppVersion = '1.1.0';
 
@@ -127,7 +129,9 @@ class ProfileScreen extends ConsumerWidget {
                         child: Padding(
                           padding: EdgeInsets.only(
                               right: g == SettingsNotifier.weeklyGoalOptions.last ? 0 : 8),
-                          child: GestureDetector(
+                          child: Tappable(
+                            label: '주 $g회',
+                            selected: selected,
                             onTap: () => ref.read(settingsProvider.notifier).setWeeklyGoal(g),
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 150),
@@ -198,7 +202,9 @@ class ProfileScreen extends ConsumerWidget {
                   _MenuTile(
                     icon: Icons.delete_sweep_outlined,
                     title: '연습 기록 전체 삭제',
-                    subtitle: '기기에 저장된 리포트 ${items.length}개를 삭제해요',
+                    subtitle: items.isEmpty
+                        ? '삭제할 기록이 없어요'
+                        : '기기에 저장된 리포트 ${items.length}개를 삭제해요',
                     enabled: items.isNotEmpty,
                     onTap: () => _confirmDeleteAll(context, ref),
                   ),
@@ -240,6 +246,15 @@ class ProfileScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 28),
 
+            if (kDemoMode)
+              VViewBanner(
+                icon: Icons.play_circle_outline_rounded,
+                child: KeepAllText(
+                  '데모 모드로 체험 중이에요. 로그인 없이 예시 기록과 예시 AI 응답을 보여드려요.',
+                  style: context.text.bodySmall?.copyWith(color: AppColors.onSurface),
+                ),
+              )
+            else
             VViewButton(
               label: '로그아웃',
               leadingIcon: Icons.logout_rounded,

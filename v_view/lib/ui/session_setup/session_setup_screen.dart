@@ -15,6 +15,7 @@ import '../../widgets/v_view_button.dart';
 import '../../widgets/v_view_card.dart';
 import 'session_confirm_screen.dart';
 import '../../widgets/keep_all_text.dart';
+import '../../widgets/tappable.dart';
 
 /// 세션 설정 — designex/stitch_v_view_ai_interview_coach/screen.png (자기소개서 입력)
 class SessionSetupScreen extends ConsumerStatefulWidget {
@@ -393,7 +394,8 @@ class _UploadCardState extends State<_UploadCard> {
   @override
   Widget build(BuildContext context) {
     final done = _phase == _UploadPhase.done;
-    return GestureDetector(
+    return Tappable(
+      label: '자기소개서 파일 업로드 (PDF, Word, TXT)',
       onTap: _phase == _UploadPhase.loading ? null : _pick,
       child: CustomPaint(
         painter: _DashedBorderPainter(
@@ -596,7 +598,8 @@ class _SegmentRow<T> extends StatelessWidget {
             return Expanded(
               child: Padding(
                 padding: EdgeInsets.only(right: opt == options.last ? 0 : 8),
-                child: GestureDetector(
+                child: Tappable(
+                  selected: isSelected,
                   onTap: () => onChanged(opt),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 150),

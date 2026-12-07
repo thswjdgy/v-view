@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'tappable.dart';
 
 /// 기본 카드 컨테이너 — 흰 배경, 16px(기본)/24px(대형 섹션) 모서리,
 /// Level 1 Tactile Shadow (Y:4, Blur:12, Opacity:5%).
@@ -165,7 +166,7 @@ class VViewChip extends StatelessWidget {
     );
 
     if (onTap == null) return chip;
-    return GestureDetector(onTap: onTap, child: chip);
+    return Tappable(onTap: onTap, selected: selected, child: chip);
   }
 }
 

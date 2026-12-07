@@ -86,6 +86,19 @@ void main() {
       HomeScreen(onStartPractice: () {}, onViewAllHistory: () {}, onOpenProfile: () {}),
     );
     expect(findText('주간 목표 진행도'), findsOneWidget);
+    // 기록이 없으면 큰 "—" 대신 안내, "전체보기" 는 숨긴다
+    expect(findTextContaining('첫 연습을 마치면'), findsOneWidget);
+    expect(findText('전체보기'), findsNothing);
+  });
+
+  testWidgets('기록·마이 — 기록이 없을 때 바로 시작 버튼과 알맞은 안내', (tester) async {
+    await _pump(tester, const HistoryListScreen());
+    expect(findText('첫 면접 시작하기'), findsOneWidget);
+
+    await _pump(tester, const ProfileScreen());
+    await tester.scrollUntilVisible(findText('삭제할 기록이 없어요'), 200);
+    expect(findText('삭제할 기록이 없어요'), findsOneWidget);
+    expect(findText('로그아웃'), findsOneWidget); // 데모 모드가 아니면 로그아웃 버튼
   });
 
   testWidgets('홈·기록·마이 — 기록이 있을 때', (tester) async {
