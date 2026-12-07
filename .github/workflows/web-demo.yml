@@ -1,0 +1,47 @@
+# 웹 데모를 GitHub Pages 에 배포한다 → https://thswjdgy.github.io/v-view/
+# 설치 없이 브라우저에서 바로 써볼 수 있게, 데모 모드(로그인·API 키 없이 예시 AI 응답)로 빌드한다.
+# 공개 웹 결과물에는 API 키를 넣지 않는다.
+name: Web Demo (GitHub Pages)
+
+on:
+  push:
+    branches: [main, week9]
+  workflow_dispatch:
+
+permissions:
+  contents: write # gh-pages 브랜치에 빌드 결과를 올린다
+
+concurrency:
+  group: web-demo
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v_view
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.41.4
+          cache: true
+
+      - run: flutter pub get
+
+      # 저장소 이름이 주소 경로가 되므로 base-href 를 /v-view/ 로 맞춘다
+      - run: flutter build web --release --dart-define=VVIEW_DEMO=true --base-href /v-view/
+
+      # 새로고침·직접 접근 시 404 대신 앱이 뜨게
+      - run: cp build/web/index.html build/web/404.html
+
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: v_view/build/web
+          publish_branch: gh-pages
+          force_orphan: true
+          commit_message: "deploy: 웹 데모"

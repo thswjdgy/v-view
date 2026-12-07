@@ -11,6 +11,15 @@
 
 ---
 
+## 웹에서 바로 써보기
+
+설치 없이 브라우저로 열 수 있습니다 → **https://thswjdgy.github.io/v-view/**
+
+- 데모 모드입니다: 로그인·API 키 없이 예시 연습 기록과 예시 AI 응답으로 질문 생성 → 면접 → 리포트 → 기록까지 체험합니다.
+- 휴대폰 크기로 보면 가장 자연스럽습니다 (PC 는 브라우저 창을 좁히거나 개발자 도구의 모바일 보기).
+- 시선 분석(ML Kit)은 Android·iOS 앱에서만 동작해 웹에서는 "웹 미지원"으로 표시됩니다.
+- `main`·`week9` 에 푸시하면 자동으로 다시 배포됩니다 (`.github/workflows/web-demo.yml`).
+
 ## 빠른 시작 — 3분 안에 실행해 보기
 
 API 키나 계정 없이도 바로 돌려볼 수 있습니다. [Flutter SDK](https://docs.flutter.dev/get-started/install)만 있으면 됩니다.
