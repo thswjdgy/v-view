@@ -146,8 +146,12 @@ class _VViewButtonState extends State<VViewButton> {
                     : Border(bottom: BorderSide(color: shadow, width: shadowWidth)))
                 : border,
           ),
-          alignment: Alignment.center,
-          child: _buildContent(fg),
+          // Container 에 alignment 를 주면 부모 폭만큼 늘어나므로,
+          // expanded=false 일 때는 내용 폭에 맞춘다
+          alignment: widget.expanded ? Alignment.center : null,
+          child: widget.expanded
+              ? _buildContent(fg)
+              : Center(widthFactor: 1, child: _buildContent(fg)),
         ),
       ),
     );

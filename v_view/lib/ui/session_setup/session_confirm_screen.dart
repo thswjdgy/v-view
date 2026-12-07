@@ -7,6 +7,7 @@ import '../../widgets/v_bot_mascot.dart';
 import '../../widgets/v_view_button.dart';
 import '../../widgets/v_view_card.dart';
 import '../questions/question_list_screen.dart';
+import '../../widgets/keep_all_text.dart';
 
 class SessionConfirmScreen extends ConsumerWidget {
   const SessionConfirmScreen({super.key});
@@ -21,7 +22,7 @@ class SessionConfirmScreen extends ConsumerWidget {
       backgroundColor: AppColors.surface,
       appBar: AppBar(title: const Text('면접 시작 전 확인')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        padding: AppSpacing.pageAboveBar,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -84,7 +85,7 @@ class SessionConfirmScreen extends ConsumerWidget {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+        minimum: AppSpacing.bottomBar,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -129,7 +130,7 @@ class _InfoRow extends StatelessWidget {
                     fontWeight: FontWeight.w600)),
           ),
           Expanded(
-            child: Text(value, style: context.text.bodyMedium),
+            child: KeepAllText(value, style: context.text.bodyMedium),
           ),
         ],
       ),
@@ -153,7 +154,7 @@ class _BulletRow extends StatelessWidget {
             child: Icon(Icons.circle, size: 6, color: AppColors.warning),
           ),
           const SizedBox(width: 10),
-          Expanded(child: Text(text, style: context.text.bodyMedium)),
+          Expanded(child: KeepAllText(text, style: context.text.bodyMedium)),
         ],
       ),
     );

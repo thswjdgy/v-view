@@ -12,6 +12,7 @@ import '../../../widgets/score_ring.dart';
 import '../../../widgets/v_bot_mascot.dart';
 import '../../../widgets/v_view_card.dart';
 import 'gaze_trend_chart.dart';
+import '../../../widgets/keep_all_text.dart';
 
 /// 리포트를 클립보드 공유용 일반 텍스트로 변환.
 String buildReportShareText(SessionReport report) {
@@ -68,11 +69,11 @@ class ReportView extends StatelessWidget {
         const SizedBox(height: 16),
         ..._growthSection(),
         if (!report.isAiFeedbackAvailable)
-          const VViewBanner(
+          VViewBanner(
             tone: BannerTone.warning,
             icon: Icons.warning_amber_rounded,
-            margin: EdgeInsets.only(bottom: 16),
-            child: Text('AI 피드백 생성에 실패하여 시선 지표 기반 결과만 제공됩니다.'),
+            margin: const EdgeInsets.only(bottom: 16),
+            child: KeepAllText('AI 피드백 생성에 실패하여 시선 지표 기반 결과만 제공됩니다.'),
           ),
         _AiFeedbackCard(report: report, scores: scores),
         if (report.improvementPoints.length > 1) ...[
@@ -147,7 +148,7 @@ class _GrowthCard extends StatelessWidget {
           const SectionHeader(title: '지난 연습 대비', icon: Icons.trending_up_rounded),
           const SizedBox(height: 14),
           if (prev == null)
-            Text(
+            KeepAllText(
               !current.gazeMeasured
                   ? '이번 연습은 시선을 측정하지 못해 지난 연습과 비교하지 않았어요.'
                   : '첫 연습이에요! 다음 연습부터 지난 기록과 비교해 성장 추이를 보여드려요.',
@@ -291,7 +292,7 @@ class _HeroSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              KeepAllText(
                 scores.message,
                 textAlign: TextAlign.center,
                 style: context.text.bodyMedium?.copyWith(
@@ -361,10 +362,11 @@ class _MetricsSection extends StatelessWidget {
               tone: BannerTone.warning,
               icon: Icons.visibility_off_outlined,
               margin: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                gaze.quality == GazeQuality.unavailable
-                    ? '측정 불가 — 얼굴 감지율이 낮아 시선 지표를 신뢰할 수 없어요. 밝은 곳에서 카메라를 정면으로 두고 다시 연습해 보세요.'
-                    : '참고용 — 얼굴 감지율이 낮아 시선 지표는 참고만 해주세요.',
+              child: KeepAllText(
+                (gaze.quality == GazeQuality.unavailable
+                        ? '측정 불가 — 얼굴 감지율이 낮아 시선 지표를 신뢰할 수 없어요. 밝은 곳에서 카메라를 정면으로 두고 다시 연습해 보세요.'
+                        : '참고용 — 얼굴 감지율이 낮아 시선 지표는 참고만 해주세요.')
+                    ,
               ),
             ),
           _DetailRow(
@@ -587,7 +589,7 @@ class _FeedbackItem extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text(
+          KeepAllText(
             content,
             style: context.text.bodyMedium?.copyWith(
               color: AppColors.onSurfaceVariant,
@@ -648,7 +650,7 @@ class _ImprovementSection extends StatelessWidget {
                       children: [
                         Text(p.title, style: context.text.titleMedium),
                         const SizedBox(height: 4),
-                        Text(p.description,
+                        KeepAllText(p.description,
                             style: context.text.bodyMedium?.copyWith(
                                 color: AppColors.onSurfaceVariant)),
                         const SizedBox(height: 6),
@@ -717,7 +719,8 @@ class _EvaluationDetail extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(e.betterAnswer, style: context.text.bodyMedium?.copyWith(height: 1.6)),
+                KeepAllText(e.betterAnswer,
+                    style: context.text.bodyMedium?.copyWith(height: 1.6)),
               ],
             ),
           ),
@@ -754,7 +757,7 @@ class _EvalLine extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text(text, style: context.text.bodyMedium),
+          KeepAllText(text, style: context.text.bodyMedium),
         ],
       ),
     );

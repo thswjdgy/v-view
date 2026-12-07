@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/v_bot_mascot.dart';
 import '../../widgets/v_view_button.dart';
+import '../../widgets/keep_all_text.dart';
 
 class ErrorDisplay extends StatelessWidget {
   final String message;
@@ -31,7 +32,7 @@ class ErrorDisplay extends StatelessWidget {
             const SizedBox(height: 16),
             Text('앗, 문제가 생겼어요', style: context.text.headlineSmall),
             const SizedBox(height: 8),
-            Text(
+            KeepAllText(
               message,
               textAlign: TextAlign.center,
               style: context.text.bodyMedium?.copyWith(color: AppColors.onSurfaceVariant),

@@ -7,6 +7,7 @@ import 'theme/app_theme.dart';
 import 'ui/auth/login_screen.dart';
 import 'ui/onboarding/onboarding_screen.dart';
 import 'ui/shell/main_shell.dart';
+import 'widgets/responsive_frame.dart';
 import 'widgets/v_bot_mascot.dart';
 
 class VViewApp extends StatelessWidget {
@@ -19,10 +20,13 @@ class VViewApp extends StatelessWidget {
       theme: AppTheme.light,
       debugShowCheckedModeBanner: false,
       // 기기 글꼴 크기 설정은 존중하되, 카드·버튼 레이아웃이 깨지지 않게 1.3배로 제한
-      builder: (context, child) => MediaQuery.withClampedTextScaling(
-        minScaleFactor: 0.9,
-        maxScaleFactor: 1.3,
-        child: child!,
+      // 넓은 화면(웹·PC)에서는 휴대폰 너비 프레임으로 가운데 배치
+      builder: (context, child) => ResponsiveFrame(
+        child: MediaQuery.withClampedTextScaling(
+          minScaleFactor: 0.9,
+          maxScaleFactor: 1.3,
+          child: child!,
+        ),
       ),
       home: const AuthGate(),
     );

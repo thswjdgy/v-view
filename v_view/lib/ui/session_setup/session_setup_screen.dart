@@ -14,6 +14,7 @@ import '../../widgets/labeled_field.dart';
 import '../../widgets/v_view_button.dart';
 import '../../widgets/v_view_card.dart';
 import 'session_confirm_screen.dart';
+import '../../widgets/keep_all_text.dart';
 
 /// 세션 설정 — designex/stitch_v_view_ai_interview_coach/screen.png (자기소개서 입력)
 class SessionSetupScreen extends ConsumerStatefulWidget {
@@ -65,7 +66,7 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
         title: const Text('면접 준비'),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        padding: AppSpacing.pageAboveBar,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -181,7 +182,7 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
             const SizedBox(height: 20),
             VViewBanner(
               icon: Icons.shield_outlined,
-              child: Text(
+              child: KeepAllText(
                 '원본 영상·오디오·파일은 저장되지 않아요. 입력 텍스트와 시선 지표만 기기에 저장됩니다.',
                 style: context.text.bodySmall?.copyWith(color: AppColors.onSurface),
               ),
@@ -190,7 +191,7 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+        minimum: AppSpacing.bottomBar,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -269,7 +270,7 @@ class _StylePicker extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        Text(selected.guide, style: context.text.bodySmall),
+        KeepAllText(selected.guide, style: context.text.bodySmall),
       ],
     );
   }
@@ -309,9 +310,9 @@ class _TypeGuide extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(desc, style: context.text.bodyMedium),
+            KeepAllText(desc, style: context.text.bodyMedium),
             const SizedBox(height: 6),
-            Text('예) "$example"', style: context.text.bodySmall),
+            KeepAllText('예) "$example"', style: context.text.bodySmall),
           ],
         ),
       ),

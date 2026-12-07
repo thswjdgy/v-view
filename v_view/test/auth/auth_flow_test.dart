@@ -16,6 +16,8 @@ import 'package:v_view/ui/auth/login_screen.dart';
 import 'package:v_view/ui/onboarding/onboarding_screen.dart';
 import 'package:v_view/ui/shell/main_shell.dart';
 
+import '../helpers/finders.dart';
+
 class _FakeUser extends Fake implements User {
   @override
   String? get displayName => 'QA';
@@ -108,7 +110,7 @@ void main() {
       expect(find.byType(OnboardingScreen), findsOneWidget);
 
       // 온보딩 건너뛰기 → 로그인 화면
-      await tester.tap(find.text('건너뛰기'));
+      await tester.tap(findText('건너뛰기'));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(Hive.box('settings').get('onboarding_seen'), isTrue);
@@ -136,9 +138,9 @@ void main() {
         child: MaterialApp(theme: AppTheme.light, home: const AuthGate()),
       ));
       await tester.pump(const Duration(milliseconds: 500));
-      await tester.tap(find.text('로그인'));
+      await tester.tap(findText('로그인'));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('이메일을 입력해 주세요.'), findsOneWidget);
+      expect(findText('이메일을 입력해 주세요.'), findsOneWidget);
     });
 
     testWidgets('비밀번호 찾기 — 빈 이메일은 보내지 않고 안내', (tester) async {
@@ -151,12 +153,12 @@ void main() {
         child: MaterialApp(theme: AppTheme.light, home: const AuthGate()),
       ));
       await tester.pump(const Duration(milliseconds: 500));
-      await tester.tap(find.text('비밀번호를 잊으셨나요?'));
+      await tester.tap(findText('비밀번호를 잊으셨나요?'));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('비밀번호 찾기'), findsOneWidget);
-      await tester.tap(find.text('메일 보내기'));
+      expect(findText('비밀번호 찾기'), findsOneWidget);
+      await tester.tap(findText('메일 보내기'));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('이메일을 입력해 주세요.'), findsOneWidget);
+      expect(findText('이메일을 입력해 주세요.'), findsOneWidget);
     });
   });
 }

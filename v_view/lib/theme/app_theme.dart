@@ -8,6 +8,34 @@ import 'package:google_fonts/google_fonts.dart';
 // on-background: #131B30 (다크 네이비 텍스트)
 // background: #FAF8FF
 
+// ── 간격 ────────────────────────────────────────────────────────────────────
+// 4의 배수 7단계만 쓴다. 화면 바깥 여백·하단 버튼 영역은 아래 상수를 그대로 쓴다.
+//   xs 4  · 아이콘과 글자 사이
+//   sm 8  · 칩 사이, 라벨과 입력칸 사이
+//   md 12 · 같은 묶음 안 카드·항목 사이
+//   lg 16 · 카드 사이, 화면 위쪽 여백
+//   xl 20 · 화면 좌우 여백, 카드 안쪽 여백
+//   xxl 24 · 섹션(제목이 있는 묶음) 사이
+//   xxxl 32 · 화면 맨 아래 여백
+abstract final class AppSpacing {
+  static const xs = 4.0;
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
+  static const xl = 20.0;
+  static const xxl = 24.0;
+  static const xxxl = 32.0;
+
+  /// 스크롤되는 화면 본문 바깥 여백
+  static const page = EdgeInsets.fromLTRB(xl, lg, xl, xxxl);
+
+  /// 아래에 고정 버튼이 따로 있는 화면 본문 (버튼 영역이 아래 여백을 맡는다)
+  static const pageAboveBar = EdgeInsets.fromLTRB(xl, lg, xl, xl);
+
+  /// 화면 아래 고정 버튼 영역 (SafeArea.minimum)
+  static const bottomBar = EdgeInsets.fromLTRB(xl, md, xl, lg);
+}
+
 abstract final class AppColors {
   // Primary — 민트-틸
   static const primary            = Color(0xFF006B58);

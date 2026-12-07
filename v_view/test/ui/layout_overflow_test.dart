@@ -13,6 +13,8 @@ import 'package:v_view/ui/onboarding/onboarding_screen.dart';
 import 'package:v_view/ui/report/widgets/report_view.dart';
 import 'package:v_view/widgets/v_view_card.dart';
 
+import '../helpers/finders.dart';
+
 /// 작은 폰(320×568) + 앱이 허용하는 최대 글꼴 배율(1.3)에서
 /// 글씨가 넘쳐 RenderFlex overflow 가 나지 않는지 확인한다.
 /// overflow 는 FlutterError 로 보고되어 테스트를 실패시킨다.
@@ -107,11 +109,11 @@ SessionReport _report({GazeQuality quality = GazeQuality.reference}) => SessionR
 void main() {
   testWidgets('리포트 화면 — 긴 텍스트·참고용 배너·Q&A 펼침에서도 넘치지 않는다', (tester) async {
     await _pump(tester, ReportView(report: _report()));
-    expect(find.text('세부 평가 지표'), findsOneWidget);
+    expect(findText('세부 평가 지표'), findsOneWidget);
 
     // Q&A 카드를 펼쳐도 넘치지 않는지
-    await tester.ensureVisible(find.textContaining('가장 어려웠던'));
-    await tester.tap(find.textContaining('가장 어려웠던'));
+    await tester.ensureVisible(findTextContaining('가장 어려웠던'));
+    await tester.tap(findTextContaining('가장 어려웠던'));
     await tester.pump(const Duration(milliseconds: 400));
     expect(tester.takeException(), isNull);
   });
@@ -133,25 +135,25 @@ void main() {
         ),
     ];
     await _pump(tester, ReportView(report: _report(), history: history));
-    expect(find.text('지난 연습 대비'), findsOneWidget);
-    expect(find.text('최근 시선 지표 추이'), findsOneWidget);
+    expect(findText('지난 연습 대비'), findsOneWidget);
+    expect(findText('최근 시선 지표 추이'), findsOneWidget);
 
     // 그래프 지표를 바꿔도 넘치지 않는지
-    await tester.ensureVisible(find.text('분산 시간').last);
-    await tester.tap(find.text('분산 시간').last);
+    await tester.ensureVisible(findText('분산 시간').last);
+    await tester.tap(findText('분산 시간').last);
     await tester.pump(const Duration(milliseconds: 400));
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('리포트 화면 — 첫 연습이면 비교 대신 안내', (tester) async {
     await _pump(tester, ReportView(report: _report()));
-    expect(find.textContaining('첫 연습이에요'), findsOneWidget);
+    expect(findTextContaining('첫 연습이에요'), findsOneWidget);
   });
 
   testWidgets('리포트 화면 — 측정 불가 상태', (tester) async {
     await _pump(tester, ReportView(report: _report(quality: GazeQuality.unavailable)));
-    expect(find.text('측정 불가'), findsOneWidget); // 시선 집중도 배지
-    expect(find.textContaining('측정 불가 —'), findsOneWidget); // 안내 배너
+    expect(findText('측정 불가'), findsOneWidget); // 시선 집중도 배지
+    expect(findTextContaining('측정 불가 —'), findsOneWidget); // 안내 배너
   });
 
   testWidgets('기록 카드 — 긴 회사·직무명', (tester) async {
@@ -171,7 +173,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('인성 면접'), findsOneWidget);
+    expect(findText('인성 면접'), findsOneWidget);
   });
 
   testWidgets('칩 — 좁은 공간의 긴 라벨은 말줄임 처리된다', (tester) async {
@@ -185,7 +187,7 @@ void main() {
         ],
       ),
     );
-    final text = tester.widget<Text>(find.text(_longIntent));
+    final text = tester.widget<Text>(findText(_longIntent));
     expect(text.overflow, TextOverflow.ellipsis);
   });
 
@@ -197,11 +199,11 @@ void main() {
         onRetry: () {},
       ),
     );
-    expect(find.text('다시 시도'), findsOneWidget);
+    expect(findText('다시 시도'), findsOneWidget);
   });
 
   testWidgets('온보딩 — 작은 화면에서 일러스트가 줄어들어 넘치지 않는다', (tester) async {
     await _pump(tester, const OnboardingScreen(), scroll: false);
-    expect(find.text('건너뛰기'), findsOneWidget);
+    expect(findText('건너뛰기'), findsOneWidget);
   });
 }

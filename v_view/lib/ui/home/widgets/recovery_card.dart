@@ -12,6 +12,7 @@ import '../../../widgets/v_view_card.dart';
 import '../../common/camera_permission_flow.dart';
 import '../../interview/interview_screen.dart';
 import '../../report/report_screen.dart';
+import '../../../widgets/keep_all_text.dart';
 
 /// 앱이 강제 종료돼 끝내지 못한 면접이 있으면 홈 맨 위에 띄우는 복구 카드 (명세 6.4.3).
 class RecoveryCard extends ConsumerWidget {
@@ -57,7 +58,7 @@ class RecoveryCard extends ConsumerWidget {
               style: context.text.bodySmall,
             ),
             const SizedBox(height: 4),
-            Text(
+            KeepAllText(
               '시선 지표는 앱이 꺼지며 사라져 리포트에 "측정 불가"로 표시돼요.',
               style: context.text.bodySmall,
             ),

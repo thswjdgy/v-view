@@ -12,6 +12,7 @@ import '../../widgets/v_bot_mascot.dart';
 import '../../widgets/v_view_card.dart';
 import '../report/widgets/gaze_trend_chart.dart';
 import 'widgets/history_card.dart';
+import '../../widgets/keep_all_text.dart';
 
 /// 기록 탭 — 통계 요약 + 응시율 추이 + 유형 필터 + 세션 카드 목록.
 class HistoryListScreen extends ConsumerStatefulWidget {
@@ -158,7 +159,8 @@ class _FrequentImprovements extends StatelessWidget {
           children: [
             const SectionHeader(title: '자주 나온 개선 포인트', icon: Icons.flag_rounded),
             const SizedBox(height: 6),
-            Text('여러 번 지적된 항목부터 집중해서 연습해 보세요.', style: context.text.bodySmall),
+            KeepAllText('여러 번 지적된 항목부터 집중해서 연습해 보세요.',
+                style: context.text.bodySmall),
             const SizedBox(height: 12),
             Wrap(
               spacing: 6,
@@ -312,7 +314,7 @@ class _EmptyView extends StatelessWidget {
               const SizedBox(height: 20),
               Text('아직 연습 기록이 없어요.', style: context.text.headlineSmall),
               const SizedBox(height: 8),
-              Text(
+              KeepAllText(
                 '하단 "연습" 탭에서 첫 면접을 시작해보세요!',
                 textAlign: TextAlign.center,
                 style: context.text.bodyMedium?.copyWith(color: AppColors.onSurfaceVariant),

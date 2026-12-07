@@ -19,6 +19,8 @@ import 'package:v_view/ui/interview/interview_screen.dart';
 import 'package:v_view/ui/questions/question_list_screen.dart';
 import 'package:v_view/ui/report/report_screen.dart';
 
+import '../helpers/finders.dart';
+
 /// 네트워크 없이 정해진 답을 주는 AI
 class _FakeAi extends Fake implements ClaudeApiService {
   int feedbackCalls = 0;
@@ -113,40 +115,40 @@ void main() {
       child: MaterialApp(theme: AppTheme.light, home: const QuestionListScreen()),
     ));
     await _settle(tester, 1500);
-    expect(find.text('AI가 만든 면접 질문'), findsOneWidget);
-    expect(find.text('자기소개를 해 주세요.'), findsOneWidget);
+    expect(findText('AI가 만든 면접 질문'), findsOneWidget);
+    expect(findText('자기소개를 해 주세요.'), findsOneWidget);
 
     // 전체 면접 시작
-    await tester.tap(find.text('전체 면접 시작하기'));
+    await tester.tap(findText('전체 면접 시작하기'));
     await _settle(tester, 1500);
     expect(find.byType(InterviewScreen), findsOneWidget);
-    expect(find.text('자기소개를 해 주세요.'), findsOneWidget);
+    expect(findText('자기소개를 해 주세요.'), findsOneWidget);
     // 카메라를 기다리지 않고 타이머가 바로 돈다
-    expect(find.textContaining('01:5'), findsOneWidget);
+    expect(findTextContaining('01:5'), findsOneWidget);
     // 테스트 환경엔 카메라가 응답하지 않으니 제한 시간(8초) 뒤 안내 배너가 뜬다
     await tester.pump(const Duration(seconds: 9));
     await tester.pump();
-    expect(find.textContaining('시선 분석이 꺼졌어요'), findsOneWidget);
+    expect(findTextContaining('시선 분석이 꺼졌어요'), findsOneWidget);
 
     // 첫 답변 제출 → 다음 질문, 복구 지점 저장
     await tester.enterText(find.byType(TextField), '백엔드 개발자 손정효입니다.');
-    await tester.tap(find.text('다음 질문'));
+    await tester.tap(findText('다음 질문'));
     await _settle(tester);
-    expect(find.text('지원 동기는 무엇인가요?'), findsOneWidget);
+    expect(findText('지원 동기는 무엇인가요?'), findsOneWidget);
     final snap = container.read(interviewSnapshotProvider);
     expect(snap?.answeredCount, 1);
     expect(snap?.currentIndex, 1);
 
     // 마지막 질문 답하고 완료 → 리포트
     await tester.enterText(find.byType(TextField), '서비스 성장에 기여하고 싶습니다.');
-    await tester.tap(find.text('완료'));
+    await tester.tap(findText('완료'));
     await _settle(tester, 2000);
     expect(find.byType(ReportScreen), findsOneWidget);
     expect(ai.feedbackCalls, 1);
-    expect(find.text('세부 평가 지표'), findsOneWidget);
+    expect(findText('세부 평가 지표'), findsOneWidget);
     // 카메라가 없었으므로 시선은 "측정 불가" — 0% 대신 "—" 로 보이고 총점에서 빠진다
-    expect(find.text('측정 불가'), findsOneWidget);
-    expect(find.text('—'), findsWidgets);
+    expect(findText('측정 불가'), findsOneWidget);
+    expect(findText('—'), findsWidgets);
     expect(HistoryLocalDatasource().loadAll().single.gazeMeasured, isFalse);
 
     // 면접이 끝나면 복구 지점은 지워지고 기록은 저장된다
@@ -186,11 +188,11 @@ void main() {
       ),
     ));
     await _settle(tester);
-    expect(find.text('끝내지 못한 면접이 있어요'), findsOneWidget);
-    expect(find.textContaining('답변 1개 저장됨'), findsOneWidget);
-    expect(find.text('이어서 면접'), findsOneWidget);
+    expect(findText('끝내지 못한 면접이 있어요'), findsOneWidget);
+    expect(findTextContaining('답변 1개 저장됨'), findsOneWidget);
+    expect(findText('이어서 면접'), findsOneWidget);
 
-    await tester.tap(find.text('리포트 만들기'));
+    await tester.tap(findText('리포트 만들기'));
     await _settle(tester, 2000);
     expect(find.byType(ReportScreen), findsOneWidget);
     expect(ai.feedbackCalls, 1);
@@ -219,15 +221,15 @@ void main() {
     // 첫 번째 리포트 완성
     await tester.pumpWidget(app());
     await _settle(tester, 2000);
-    expect(find.text('세부 평가 지표'), findsOneWidget);
+    expect(findText('세부 평가 지표'), findsOneWidget);
 
     // 화면을 닫고 새 리포트 화면을 연다 → 첫 프레임은 "정리 중" 이어야 한다
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(app());
-    expect(find.text('세부 평가 지표'), findsNothing);
-    expect(find.textContaining('피드백을 정리하고'), findsOneWidget);
+    expect(findText('세부 평가 지표'), findsNothing);
+    expect(findTextContaining('피드백을 정리하고'), findsOneWidget);
     await _settle(tester, 2000);
-    expect(find.text('세부 평가 지표'), findsOneWidget);
+    expect(findText('세부 평가 지표'), findsOneWidget);
   });
 
   test('저장 지점 직렬화 왕복', () {

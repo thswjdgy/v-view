@@ -11,6 +11,7 @@ import '../../widgets/v_view_card.dart';
 import '../common/camera_permission_flow.dart';
 import '../common/error_display.dart';
 import '../interview/interview_screen.dart';
+import '../../widgets/keep_all_text.dart';
 
 /// AI가 만든 질문 미리보기 — designex/stitch_v_view_ai_interview_coach (4)/screen.png
 class QuestionListScreen extends ConsumerStatefulWidget {
@@ -93,7 +94,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen> {
         _ => const _LoadingView(),
       },
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+        minimum: AppSpacing.bottomBar,
         child: VViewButton(
           label: '전체 면접 시작하기',
           leadingIcon: Icons.play_arrow_rounded,
@@ -143,7 +144,7 @@ class _QuestionListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      padding: AppSpacing.pageAboveBar,
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
@@ -160,7 +161,7 @@ class _QuestionListView extends StatelessWidget {
                     Text(
                       fromQuestionBank
                           ? '자주 나오는 질문으로 준비했어요. 연결되면 맞춤 질문도 만들 수 있어요.'
-                          : '자기소개서를 바탕으로 V-Bot이 핵심 질문을 뽑아냈어요!',
+                          : '자기소개서에서 핵심 질문을 뽑았어요!',
                       style: context.text.bodySmall,
                     ),
                   ],
@@ -271,7 +272,7 @@ class _QuestionCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text(
+                KeepAllText(
                   question.text,
                   style: context.text.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
                 ),

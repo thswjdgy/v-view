@@ -6,6 +6,7 @@ import 'package:v_view/widgets/v_bot_mascot.dart';
 import 'package:v_view/widgets/v_view_bottom_nav.dart';
 import 'package:v_view/widgets/v_view_button.dart';
 import 'package:v_view/widgets/v_view_card.dart';
+import 'helpers/finders.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
       theme: AppTheme.light,
@@ -19,7 +20,7 @@ void main() {
       await tester.pumpWidget(_wrap(
         VViewButton(label: '시작', onPressed: () => tapped++),
       ));
-      await tester.tap(find.text('시작'));
+      await tester.tap(findText('시작'));
       await tester.pumpAndSettle();
       expect(tapped, 1);
     });
@@ -28,16 +29,16 @@ void main() {
       await tester.pumpWidget(_wrap(
         const VViewButton(label: '비활성', onPressed: null),
       ));
-      await tester.tap(find.text('비활성'));
+      await tester.tap(findText('비활성'));
       await tester.pumpAndSettle();
-      expect(find.text('비활성'), findsOneWidget);
+      expect(findText('비활성'), findsOneWidget);
     });
 
     testWidgets('isLoading 이면 라벨 대신 스피너', (tester) async {
       await tester.pumpWidget(_wrap(
         VViewButton(label: '로딩', isLoading: true, onPressed: () {}),
       ));
-      expect(find.text('로딩'), findsNothing);
+      expect(findText('로딩'), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
 
@@ -50,7 +51,7 @@ void main() {
         ),
       ));
       for (final v in VViewButtonVariant.values) {
-        expect(find.text(v.name), findsOneWidget);
+        expect(findText(v.name), findsOneWidget);
       }
     });
   });
@@ -74,7 +75,7 @@ void main() {
         const ScoreRing(progress: 0.85, child: Text('85')),
       ));
       await tester.pumpAndSettle();
-      expect(find.text('85'), findsOneWidget);
+      expect(findText('85'), findsOneWidget);
     });
 
     test('ScoreRing.colorFor 등급 색상', () {
@@ -98,7 +99,7 @@ void main() {
           onTap: (i) => selected = i,
         ),
       ));
-      await tester.tap(find.text('기록'));
+      await tester.tap(findText('기록'));
       expect(selected, 1);
     });
 
@@ -107,7 +108,7 @@ void main() {
       await tester.pumpWidget(_wrap(
         VViewChip(label: '직무', onTap: () => taps++),
       ));
-      await tester.tap(find.text('직무'));
+      await tester.tap(findText('직무'));
       expect(taps, 1);
     });
   });

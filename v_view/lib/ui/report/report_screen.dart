@@ -127,7 +127,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
       children: [
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            padding: AppSpacing.pageAboveBar,
             child: ReportView(
               report: report,
               history: ref.watch(historyProvider),
@@ -151,7 +151,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
           ),
         ),
         SafeArea(
-          minimum: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+          minimum: AppSpacing.bottomBar,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

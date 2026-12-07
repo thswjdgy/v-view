@@ -118,7 +118,7 @@ flutter build apk --release --dart-define-from-file=.env
 배포 전 확인 사항:
 
 - [x] `flutter analyze` — 이슈 없음 (확인 완료)
-- [x] `flutter test` — 전체 통과 (149개)
+- [x] `flutter test` — 전체 통과 (151개)
 - [x] `.env`에 실제 API 키 설정 (`.env`는 미커밋)
 - [x] `pubspec.yaml` 버전 번호 업데이트 (`1.1.0+2`)
 - [x] AndroidManifest.xml 권한 확인 (CAMERA, INTERNET, RECORD_AUDIO)

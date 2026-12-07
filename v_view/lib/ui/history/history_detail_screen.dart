@@ -49,7 +49,7 @@ class HistoryDetailScreen extends ConsumerWidget {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        padding: AppSpacing.page,
         child: ReportView(report: report, history: ref.watch(historyProvider)),
       ),
     );

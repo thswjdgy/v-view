@@ -12,6 +12,7 @@ import '../../widgets/v_view_button.dart';
 import '../../widgets/v_view_card.dart';
 import '../history/widgets/history_card.dart';
 import 'widgets/recovery_card.dart';
+import '../../widgets/keep_all_text.dart';
 
 /// 홈 탭 — designex/stitch_v_view_ai_interview_coach (1)/screen.png
 class HomeScreen extends ConsumerWidget {
@@ -74,7 +75,7 @@ class HomeScreen extends ConsumerWidget {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+        padding: AppSpacing.page,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -296,14 +297,14 @@ class _CtaCard extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           SizedBox(
-            height: 170,
+            height: 132,
             child: Stack(
               alignment: Alignment.bottomCenter,
               clipBehavior: Clip.none,
               children: [
                 Container(
-                  width: 170,
-                  height: 160,
+                  width: 150,
+                  height: 122,
                   decoration: BoxDecoration(
                     color: AppColors.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(20),
@@ -311,8 +312,8 @@ class _CtaCard extends StatelessWidget {
                   ),
                 ),
                 const Positioned(
-                  bottom: 12,
-                  child: VBotMascot(size: 115, mood: VBotMood.cheering, animate: true),
+                  bottom: 8,
+                  child: VBotMascot(size: 88, mood: VBotMood.cheering, animate: true),
                 ),
                 Positioned(
                   top: 0,
@@ -370,7 +371,7 @@ class _EmptyHistory extends StatelessWidget {
           const SizedBox(height: 12),
           Text('아직 연습 기록이 없어요.', style: context.text.titleMedium),
           const SizedBox(height: 4),
-          Text(
+          KeepAllText(
             '첫 모의 면접을 시작하면 여기에 기록이 쌓여요!',
             textAlign: TextAlign.center,
             style: context.text.bodySmall,

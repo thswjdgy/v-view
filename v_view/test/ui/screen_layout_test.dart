@@ -16,6 +16,8 @@ import 'package:v_view/ui/profile/profile_screen.dart';
 import 'package:v_view/ui/session_setup/session_confirm_screen.dart';
 import 'package:v_view/ui/session_setup/session_setup_screen.dart';
 
+import '../helpers/finders.dart';
+
 /// 메인 탭·세션 설정 화면을 작은 폰(320×568) + 최대 글꼴 배율(1.3)로 그려
 /// 글씨가 넘치지 않는지 확인한다. Hive 는 임시 폴더로, 로그인은 비로그인 상태로 대체.
 const _smallPhone = Size(320, 568);
@@ -83,7 +85,7 @@ void main() {
       tester,
       HomeScreen(onStartPractice: () {}, onViewAllHistory: () {}, onOpenProfile: () {}),
     );
-    expect(find.text('주간 목표 진행도'), findsOneWidget);
+    expect(findText('주간 목표 진행도'), findsOneWidget);
   });
 
   testWidgets('홈·기록·마이 — 기록이 있을 때', (tester) async {
@@ -93,38 +95,38 @@ void main() {
       tester,
       HomeScreen(onStartPractice: () {}, onViewAllHistory: () {}, onOpenProfile: () {}),
     );
-    expect(find.text('최근 연습 기록'), findsOneWidget);
+    expect(findText('최근 연습 기록'), findsOneWidget);
 
     await _pump(tester, const HistoryListScreen());
-    expect(find.text('최근 시선 지표 추이'), findsOneWidget);
+    expect(findText('최근 시선 지표 추이'), findsOneWidget);
 
     await _pump(tester, const ProfileScreen());
-    expect(find.text('주간 목표'), findsOneWidget);
-    expect(find.text('시선 이탈 알림'), findsOneWidget);
+    expect(findText('주간 목표'), findsOneWidget);
+    expect(findText('시선 이탈 알림'), findsOneWidget);
   });
 
   testWidgets('세션 설정 — 비활성 버튼 안내 문구가 보인다', (tester) async {
     await _pump(tester, const SessionSetupScreen());
-    expect(find.textContaining('입력이 필요해요'), findsOneWidget);
-    expect(find.textContaining('직무 역량'), findsOneWidget);
+    expect(findTextContaining('입력이 필요해요'), findsOneWidget);
+    expect(findTextContaining('직무 역량'), findsOneWidget);
 
     // 유형을 바꾸면 안내도 바뀐다
-    await tester.ensureVisible(find.text('대학 입시'));
+    await tester.ensureVisible(findText('대학 입시'));
     await tester.pump();
-    await tester.tap(find.text('대학 입시'));
+    await tester.tap(findText('대학 입시'));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.textContaining('전공 적합성'), findsOneWidget);
+    expect(findTextContaining('전공 적합성'), findsOneWidget);
 
     // 면접관 스타일 선택과 직무(전공) 추천
-    expect(find.text('면접관 스타일'), findsOneWidget);
+    expect(findText('면접관 스타일'), findsOneWidget);
     final field = find.widgetWithText(TextFormField, '예) 컴퓨터공학과');
     await tester.ensureVisible(field);
     await tester.enterText(field, '컴퓨터');
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('컴퓨터공학과'), findsOneWidget);
-    await tester.ensureVisible(find.text('컴퓨터공학과'));
+    expect(findText('컴퓨터공학과'), findsOneWidget);
+    await tester.ensureVisible(findText('컴퓨터공학과'));
     await tester.pump();
-    await tester.tap(find.text('컴퓨터공학과'));
+    await tester.tap(findText('컴퓨터공학과'));
     await tester.pump(const Duration(milliseconds: 300));
     // 추천을 고르면 입력칸이 채워지고, 정확히 일치하므로 추천 칩은 사라진다
     final editable = tester.widget<EditableText>(
@@ -149,6 +151,6 @@ void main() {
             ))),
       ],
     );
-    expect(find.text('세션 정보'), findsOneWidget);
+    expect(findText('세션 정보'), findsOneWidget);
   });
 }

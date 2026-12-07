@@ -66,7 +66,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       backgroundColor: AppColors.surface,
       appBar: AppBar(title: const Text('회원가입')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+        padding: AppSpacing.page,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

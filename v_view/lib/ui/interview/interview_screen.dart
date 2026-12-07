@@ -21,6 +21,7 @@ import '../../widgets/v_view_card.dart';
 import '../common/error_display.dart';
 import '../report/report_screen.dart';
 import 'widgets/timer_widget.dart';
+import '../../widgets/keep_all_text.dart';
 
 /// 실시간 모의 면접 — designex/stitch_v_view_ai_interview_coach (3)/screen.png
 /// 전면 카메라 위에 질문 카드 / 답변 패널 / 마이크 중심 컨트롤 바를 띄운다.
@@ -755,9 +756,9 @@ class _QuestionPanel extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 14),
-                Text(text, style: context.text.headlineMedium),
+                KeepAllText(text, style: context.text.headlineMedium),
                 const SizedBox(height: 10),
-                Text(
+                KeepAllText(
                   '구체적인 사례를 들어 답변해 보세요. V-Bot이 핵심 키워드를 분석 중입니다.',
                   style: context.text.bodySmall,
                 ),
@@ -1109,7 +1110,7 @@ class _StatusBanner extends StatelessWidget {
           Icon(icon, size: 16, color: Colors.white),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: KeepAllText(
               message,
               style: context.text.labelMedium?.copyWith(color: Colors.white),
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/keep_all_text.dart';
 
 /// 면접 화면에 들어가기 전에 카메라 권한을 확인한다 (명세 6.1).
 ///
@@ -31,9 +32,10 @@ Future<bool> ensureCameraPermission(BuildContext context) async {
     context: context,
     builder: (dialogCtx) => AlertDialog(
       title: const Text('카메라 권한이 없어요'),
-      content: Text(
-        '시선 분석에는 전면 카메라가 필요해요. 영상은 저장되지 않고 기기에서 바로 분석 후 폐기돼요.\n\n'
-        '지금은 시선 분석 없이 답변 연습만 할 수도 있어요.',
+      content: KeepAllText(
+        ('시선 분석에는 전면 카메라가 필요해요. 영상은 저장되지 않고 기기에서 바로 분석 후 폐기돼요.\n\n'
+                '지금은 시선 분석 없이 답변 연습만 할 수도 있어요.')
+            ,
         style: context.text.bodyMedium?.copyWith(color: AppColors.onSurfaceVariant),
       ),
       actionsOverflowDirection: VerticalDirection.up,

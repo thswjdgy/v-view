@@ -9,6 +9,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/v_bot_mascot.dart';
 import '../../widgets/v_view_button.dart';
 import '../../widgets/v_view_card.dart';
+import '../../widgets/keep_all_text.dart';
 
 const kAppVersion = '1.1.0';
 
@@ -34,7 +35,7 @@ class ProfileScreen extends ConsumerWidget {
         title: const Text('마이'),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        padding: AppSpacing.page,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -171,7 +172,7 @@ class ProfileScreen extends ConsumerWidget {
                     activeTrackColor: AppColors.primaryContainer,
                     secondary: const Icon(Icons.record_voice_over_rounded, color: AppColors.primary),
                     title: const Text('질문 읽어주기'),
-                    subtitle: const Text('면접관처럼 질문을 소리 내어 읽어줘요'),
+                    subtitle: KeepAllText('면접관처럼 질문을 소리 내어 읽어줘요'),
                   ),
                   const Divider(indent: 20, endIndent: 20),
                   SwitchListTile(
@@ -180,7 +181,7 @@ class ProfileScreen extends ConsumerWidget {
                     activeTrackColor: AppColors.primaryContainer,
                     secondary: const Icon(Icons.visibility_rounded, color: AppColors.primary),
                     title: const Text('시선 이탈 알림'),
-                    subtitle: const Text('3초 이상 화면을 보지 않으면 안내 문구와 진동으로 알려줘요'),
+                    subtitle: KeepAllText('3초 이상 화면을 보지 않으면 안내 문구와 진동으로 알려줘요'),
                   ),
                 ],
               ),
@@ -373,7 +374,7 @@ class _MenuTile extends StatelessWidget {
       leading: Icon(icon,
           color: enabled ? AppColors.secondary : AppColors.outlineVariant),
       title: Text(title),
-      subtitle: Text(subtitle),
+      subtitle: KeepAllText(subtitle),
       trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.outlineVariant),
       onTap: enabled ? onTap : null,
     );
@@ -422,7 +423,7 @@ class _Bullet extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(text,
+            child: KeepAllText(text,
                 style: context.text.bodySmall?.copyWith(color: AppColors.onSurface)),
           ),
         ],

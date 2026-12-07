@@ -109,7 +109,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+              padding: AppSpacing.bottomBar,
               child: VViewButton(
                 label: isLast ? '시작하기' : '다음',
                 icon: Icon(
