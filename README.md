@@ -196,6 +196,15 @@ flutter run -d <id> --dart-define-from-file=.env  # 디바이스 여러 개일 �
            (또는 Google Play / App Store 스토어 출시)
 ```
 
+### 릴리즈 APK 내려받기 (빌드 환경 없이)
+
+`main`·`week*` 브랜치에 푸시하면 GitHub Actions 가 리눅스 서버에서 릴리즈 APK 를 만듭니다
+(`.github/workflows/release-apk.yml`). **Actions → Release APK → 최근 실행 → Artifacts** 에서 내려받으면 됩니다.
+`v1.2.0` 처럼 `v` 로 시작하는 태그를 올리면 GitHub Release 에도 첨부됩니다.
+
+- API 키는 넣지 않은 빌드입니다 (AI 맞춤 질문 대신 기본 질문 은행으로 연습).
+- 서명 Secrets(`ANDROID_KEYSTORE_BASE64` 등, 워크플로 파일 주석 참고)가 없으면 디버그 키로 서명됩니다.
+
 ### 빌드 명령어
 
 ```bash

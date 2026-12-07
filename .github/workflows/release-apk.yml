@@ -1,0 +1,85 @@
+# 릴리즈 APK 를 GitHub 의 리눅스 서버에서 빌드한다.
+# - 푸시(main·week*)와 수동 실행: Actions 실행 화면의 "Artifacts" 에서 APK 를 내려받는다.
+# - v* 태그를 올리면 같은 APK 를 GitHub Release 에 첨부한다.
+#
+# API 키는 넣지 않는다 — 공개 저장소의 빌드 결과물에 키가 들어가면 누구나 꺼낼 수 있다.
+# (키 없이 실행하면 AI 맞춤 질문 대신 기본 질문 은행으로 연습한다)
+#
+# 서명: 아래 Secrets 를 등록하면 릴리즈 키로, 없으면 디버그 키로 서명한다.
+#   ANDROID_KEYSTORE_BASE64  — 키스토어(.jks) 파일을 base64 로 인코딩한 값
+#   ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+name: Release APK
+
+on:
+  push:
+    branches: [main, "week*"]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # 태그일 때 Release 만들기
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v_view
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.41.4
+          cache: true
+
+      - run: flutter pub get
+
+      - name: 릴리즈 서명 키 준비 (Secrets 가 있을 때만)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release.jks
+            {
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyPassword=$KEY_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "storeFile=release.jks"
+            } > android/key.properties
+            echo "릴리즈 키로 서명합니다."
+          else
+            echo "::notice::서명 Secrets 가 없어 디버그 키로 서명합니다."
+          fi
+
+      - run: flutter build apk --release
+
+      - name: 파일 이름에 버전 붙이기
+        id: name
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
+          FILE="v-view-${VERSION}-${GITHUB_SHA::7}.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$FILE"
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v-view-release-apk
+          path: v_view/${{ steps.name.outputs.file }}
+          retention-days: 30
+
+      - name: 태그면 GitHub Release 에 첨부
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: v_view/${{ steps.name.outputs.file }}
+          generate_release_notes: true
