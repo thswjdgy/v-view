@@ -150,7 +150,8 @@ void main() {
 
   testWidgets('리포트 화면 — 측정 불가 상태', (tester) async {
     await _pump(tester, ReportView(report: _report(quality: GazeQuality.unavailable)));
-    expect(find.textContaining('측정 불가'), findsOneWidget);
+    expect(find.text('측정 불가'), findsOneWidget); // 시선 집중도 배지
+    expect(find.textContaining('측정 불가 —'), findsOneWidget); // 안내 배너
   });
 
   testWidgets('기록 카드 — 긴 회사·직무명', (tester) async {
@@ -170,7 +171,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('인성면접'), findsOneWidget);
+    expect(find.text('인성 면접'), findsOneWidget);
   });
 
   testWidgets('칩 — 좁은 공간의 긴 라벨은 말줄임 처리된다', (tester) async {

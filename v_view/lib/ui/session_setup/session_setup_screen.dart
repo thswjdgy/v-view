@@ -111,10 +111,11 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
               spacing: 8,
               runSpacing: 8,
               children: InterviewType.values.map((t) {
-                final (label, icon) = switch (t) {
-                  InterviewType.job => ('직무 면접', Icons.work_rounded),
-                  InterviewType.personality => ('인성 면접', Icons.emoji_people_rounded),
-                  InterviewType.university => ('대학 입시', Icons.school_rounded),
+                final label = t.label;
+                final icon = switch (t) {
+                  InterviewType.job => Icons.work_rounded,
+                  InterviewType.personality => Icons.emoji_people_rounded,
+                  InterviewType.university => Icons.school_rounded,
                 };
                 return VViewChip(
                   label: label,
@@ -268,8 +269,7 @@ class _StylePicker extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        Text('${selected.desc} · ${selected.prompt.split('.').first}.',
-            style: context.text.bodySmall),
+        Text(selected.guide, style: context.text.bodySmall),
       ],
     );
   }

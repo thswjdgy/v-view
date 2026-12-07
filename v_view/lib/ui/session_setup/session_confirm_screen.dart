@@ -14,11 +14,7 @@ class SessionConfirmScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final input = ref.watch(sessionInputProvider);
-    final typeName = switch (input.type) {
-      InterviewType.job => '직무면접',
-      InterviewType.personality => '인성면접',
-      InterviewType.university => '대학입시면접',
-    };
+    final typeName = input.type.label;
     final isUniv = input.type == InterviewType.university;
 
     return Scaffold(

@@ -1,4 +1,5 @@
 import '../history/session_history.dart';
+import '../report/report_scores.dart';
 import '../report/session_report.dart';
 
 /// 홈/기록/마이 화면에서 공용으로 쓰는 연습 통계 계산 (순수 함수, 테스트 가능).
@@ -26,17 +27,29 @@ abstract final class PracticeStats {
     return [for (final k in keys.take(limit)) (k, counts[k]!)];
   }
 
-  /// 전체 세션 평균 응시율 (0~100). 기록이 없으면 0.
-  static double averageGazeRate(List<SessionHistoryItem> items) {
-    if (items.isEmpty) return 0;
-    final sum = items.fold<double>(0, (acc, e) => acc + e.gazeRate);
-    return sum / items.length;
+  /// 최근 [recent]개 리포트 총점(ReportScores.total) 평균. 리포트가 없으면 0.
+  /// 홈 "최근 평균 점수" — 리포트 화면의 총점과 같은 기준이다.
+  static double averageTotalScore(List<SessionReport> reports, {int recent = 5}) {
+    if (reports.isEmpty) return 0;
+    final sorted = [...reports]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final picked = sorted.take(recent).toList();
+    final sum = picked.fold<double>(0, (acc, r) => acc + ReportScores.from(r).total);
+    return sum / picked.length;
   }
 
-  /// 최고 응시율. 기록이 없으면 0.
+  /// 시선을 측정한 세션의 평균 응시율 (0~100). 측정한 기록이 없으면 0.
+  static double averageGazeRate(List<SessionHistoryItem> items) {
+    final measured = items.where((e) => e.gazeMeasured).toList();
+    if (measured.isEmpty) return 0;
+    final sum = measured.fold<double>(0, (acc, e) => acc + e.gazeRate);
+    return sum / measured.length;
+  }
+
+  /// 시선을 측정한 세션 중 최고 응시율. 없으면 0.
   static double bestGazeRate(List<SessionHistoryItem> items) {
-    if (items.isEmpty) return 0;
-    return items.map((e) => e.gazeRate).reduce((a, b) => a > b ? a : b);
+    final measured = items.where((e) => e.gazeMeasured);
+    if (measured.isEmpty) return 0;
+    return measured.map((e) => e.gazeRate).reduce((a, b) => a > b ? a : b);
   }
 
   /// 누적 연습 시간(분, 올림).

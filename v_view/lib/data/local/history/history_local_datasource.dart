@@ -28,6 +28,7 @@ class HistoryLocalDatasource {
         'gazeRate': item.gazeRate,
         'distractionCount': item.distractionCount,
         'totalDistractionSeconds': item.totalDistractionSeconds,
+        'gazeMeasured': item.gazeMeasured,
         'totalQuestions': item.totalQuestions,
         'totalDurationSeconds': item.totalDurationSeconds,
       };
@@ -42,6 +43,7 @@ class HistoryLocalDatasource {
         distractionCount: raw['distractionCount'] as int,
         totalDistractionSeconds:
             (raw['totalDistractionSeconds'] as num?)?.toDouble() ?? 0,
+        gazeMeasured: raw['gazeMeasured'] as bool? ?? true,
         totalQuestions: raw['totalQuestions'] as int,
         totalDurationSeconds: raw['totalDurationSeconds'] as int,
       );

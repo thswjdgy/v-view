@@ -284,7 +284,7 @@ class _FilterChips extends StatelessWidget {
           for (final t in InterviewType.values) ...[
             const SizedBox(width: 8),
             VViewChip(
-              label: '${_label(t)} ${counts[t] ?? 0}',
+              label: '${t.shortLabel} ${counts[t] ?? 0}',
               selected: selected == t,
               onTap: () => onChanged(t),
             ),
@@ -294,11 +294,6 @@ class _FilterChips extends StatelessWidget {
     );
   }
 
-  static String _label(InterviewType t) => switch (t) {
-        InterviewType.job => '직무',
-        InterviewType.personality => '인성',
-        InterviewType.university => '대학입시',
-      };
 }
 
 class _EmptyView extends StatelessWidget {

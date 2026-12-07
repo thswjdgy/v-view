@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/stats/practice_stats.dart';
 import '../../state/auth/auth_provider.dart' show authStateProvider;
 import '../../state/history/history_provider.dart';
+import '../../state/report/report_provider.dart';
 import '../../state/settings/settings_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/score_ring.dart';
@@ -32,7 +33,11 @@ class HomeScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final name = _displayName(user?.displayName, user?.email);
 
-    final avgScore = PracticeStats.averageGazeRate(items);
+    // 리포트 화면의 총점과 같은 기준으로 최근 5회 평균을 낸다
+    final reports = [
+      for (final h in items.take(5)) ?ref.read(reportLocalDatasource).load(h.id),
+    ];
+    final avgScore = PracticeStats.averageTotalScore(reports);
     final streak = PracticeStats.streakDays(items);
     final thisWeek = PracticeStats.sessionsThisWeek(items);
     final recent = items.take(3).toList();

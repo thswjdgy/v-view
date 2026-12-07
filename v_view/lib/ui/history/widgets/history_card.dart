@@ -20,15 +20,12 @@ class HistoryCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final dateStr = DateFormat('yyyy.MM.dd').format(item.createdAt);
-    final typeName = switch (item.interviewType) {
-      InterviewType.job => '직무면접',
-      InterviewType.personality => '인성면접',
-      InterviewType.university => '대학입시',
-    };
+    final dateStr = DateFormat('yy.MM.dd').format(item.createdAt); // 좁은 카드에서도 잘리지 않게
+    final typeName = item.interviewType.label;
     final durationMin = (item.totalDurationSeconds / 60).ceil();
     final gazeRate = item.gazeRate;
-    final color = ScoreRing.colorFor(gazeRate);
+    final measured = item.gazeMeasured;
+    final color = measured ? ScoreRing.colorFor(gazeRate) : AppColors.outlineVariant;
     final title = item.company.trim().isEmpty
         ? item.position
         : '${item.company} ${item.position}';
@@ -43,10 +40,7 @@ class HistoryCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Flexible(
-                child: VViewChip(
-                    label: dateStr, dense: true, color: AppColors.surfaceContainer),
-              ),
+              VViewChip(label: dateStr, dense: true, color: AppColors.surfaceContainer),
               const SizedBox(width: 6),
               Flexible(
                 child: VViewChip(
@@ -110,13 +104,13 @@ class HistoryCard extends ConsumerWidget {
           Row(
             children: [
               ScoreRing(
-                progress: gazeRate / 100,
+                progress: measured ? gazeRate / 100 : 0,
                 size: 40,
                 strokeWidth: 4,
                 color: color,
                 animate: false,
                 child: Text(
-                  gazeRate.toStringAsFixed(0),
+                  measured ? gazeRate.toStringAsFixed(0) : '—',
                   style: context.text.labelSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     color: color,
@@ -125,7 +119,7 @@ class HistoryCard extends ConsumerWidget {
               ),
               const SizedBox(width: 10),
               Text(
-                PracticeStats.gradeLabel(gazeRate),
+                measured ? PracticeStats.gradeLabel(gazeRate) : '시선 측정 불가',
                 style: context.text.bodySmall?.copyWith(fontWeight: FontWeight.w600),
               ),
               const Spacer(),

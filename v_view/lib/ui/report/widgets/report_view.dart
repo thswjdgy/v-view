@@ -15,18 +15,18 @@ import 'gaze_trend_chart.dart';
 
 /// 리포트를 클립보드 공유용 일반 텍스트로 변환.
 String buildReportShareText(SessionReport report) {
-  final typeName = switch (report.interviewType) {
-    InterviewType.job => '직무면접',
-    InterviewType.personality => '인성면접',
-    InterviewType.university => '대학입시면접',
-  };
+  final typeName = report.interviewType.label;
   final scores = ReportScores.from(report);
   final buf = StringBuffer();
   buf.writeln('v-view 면접 리포트 (${DateFormat('yyyy.MM.dd').format(report.createdAt)})');
   buf.writeln('면접 유형: $typeName');
   buf.writeln('총점: ${scores.totalRounded}점');
-  buf.writeln('화면 응시율: ${report.gazeMetrics.gazeRate.toStringAsFixed(0)}%');
-  buf.writeln('시선 분산: ${report.gazeMetrics.distractionCount}회');
+  if (scores.gazeMeasured) {
+    buf.writeln('화면 응시율: ${report.gazeMetrics.gazeRate.toStringAsFixed(0)}%');
+    buf.writeln('시선 분산: ${report.gazeMetrics.distractionCount}회');
+  } else {
+    buf.writeln('시선: 측정 불가');
+  }
   if (report.improvementPoints.isNotEmpty) {
     buf.writeln();
     buf.writeln('개선 포인트');
@@ -101,6 +101,7 @@ class ReportView extends StatelessWidget {
         gazeRate: report.gazeMetrics.gazeRate,
         distractionCount: report.gazeMetrics.distractionCount,
         totalDistractionSeconds: report.gazeMetrics.totalDistractionSeconds,
+        gazeMeasured: report.gazeMetrics.quality != GazeQuality.unavailable,
         totalQuestions: report.totalQuestions,
         totalDurationSeconds: report.totalDurationSeconds,
       ));
@@ -110,14 +111,18 @@ class ReportView extends StatelessWidget {
   }
 
   List<Widget> _growthSection() {
-    final past = _historyUntilReport();
-    final current = past.last;
-    final previous = past.length >= 2 ? past[past.length - 2] : null;
+    final all = _historyUntilReport();
+    final current = all.last;
+    // 시선을 측정하지 못한 연습은 비교·추이에서 뺀다 (0% 가 섞이면 성장이 왜곡된다)
+    final measured = all.where((h) => h.gazeMeasured).toList();
+    final previous = current.gazeMeasured && measured.length >= 2
+        ? measured[measured.length - 2]
+        : null;
     return [
       _GrowthCard(current: current, previous: previous),
-      if (previous != null) ...[
+      if (measured.length >= 2) ...[
         const SizedBox(height: 16),
-        GazeTrendChart(recentSessions: past),
+        GazeTrendChart(recentSessions: measured),
       ],
       const SizedBox(height: 16),
     ];
@@ -143,7 +148,9 @@ class _GrowthCard extends StatelessWidget {
           const SizedBox(height: 14),
           if (prev == null)
             Text(
-              '첫 연습이에요! 다음 연습부터 지난 기록과 비교해 성장 추이를 보여드려요.',
+              !current.gazeMeasured
+                  ? '이번 연습은 시선을 측정하지 못해 지난 연습과 비교하지 않았어요.'
+                  : '첫 연습이에요! 다음 연습부터 지난 기록과 비교해 성장 추이를 보여드려요.',
               style: context.text.bodyMedium?.copyWith(color: AppColors.onSurfaceVariant),
             )
           else
@@ -229,11 +236,7 @@ class _HeroSection extends StatelessWidget {
         : score >= 60
             ? VBotMood.happy
             : VBotMood.attentive;
-    final typeName = switch (report.interviewType) {
-      InterviewType.job => '직무면접',
-      InterviewType.personality => '인성면접',
-      InterviewType.university => '대학입시',
-    };
+    final typeName = report.interviewType.label;
     final m = report.totalDurationSeconds ~/ 60;
     final s = report.totalDurationSeconds % 60;
     final duration = m > 0 ? '$m분 $s초' : '$s초';
@@ -340,7 +343,12 @@ class _MetricsSection extends StatelessWidget {
         children: [
           const SectionHeader(title: '세부 평가 지표', icon: Icons.bar_chart_rounded),
           const SizedBox(height: 18),
-          _MetricBar(label: '시선 집중도', value: scores.gaze, muted: unreliable),
+          _MetricBar(
+            label: '시선 집중도',
+            value: scores.gaze,
+            muted: unreliable,
+            unavailable: !scores.gazeMeasured,
+          ),
           const SizedBox(height: 16),
           _MetricBar(label: '답변 안정감', value: scores.answer),
           const SizedBox(height: 16),
@@ -362,15 +370,19 @@ class _MetricsSection extends StatelessWidget {
           _DetailRow(
               icon: Icons.visibility_off_rounded,
               label: '시선 분산 횟수',
-              value: '${gaze.distractionCount}회'),
+              value: scores.gazeMeasured ? '${gaze.distractionCount}회' : '—'),
           _DetailRow(
               icon: Icons.timelapse_rounded,
               label: '시선 분산 총 시간',
-              value: '${gaze.totalDistractionSeconds.toStringAsFixed(1)}초'),
+              value: scores.gazeMeasured
+                  ? '${gaze.totalDistractionSeconds.toStringAsFixed(1)}초'
+                  : '—'),
           _DetailRow(
               icon: Icons.hourglass_bottom_rounded,
               label: '최장 분산 시간',
-              value: '${gaze.maxDistractionSeconds.toStringAsFixed(1)}초'),
+              value: scores.gazeMeasured
+                  ? '${gaze.maxDistractionSeconds.toStringAsFixed(1)}초'
+                  : '—'),
         ],
       ),
     );
@@ -381,11 +393,19 @@ class _MetricBar extends StatelessWidget {
   final String label;
   final double value;
   final bool muted;
-  const _MetricBar({required this.label, required this.value, this.muted = false});
+
+  /// 측정하지 못한 지표 — 값 대신 "—", 배지는 "측정 불가"
+  final bool unavailable;
+  const _MetricBar({
+    required this.label,
+    required this.value,
+    this.muted = false,
+    this.unavailable = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final pct = value.clamp(0.0, 100.0);
+    final pct = unavailable ? 0.0 : value.clamp(0.0, 100.0);
     final color = muted ? AppColors.warning : AppColors.primaryContainer;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -405,8 +425,8 @@ class _MetricBar extends StatelessWidget {
                   ),
                   if (muted) ...[
                     const SizedBox(width: 6),
-                    const VViewChip(
-                      label: '참고용',
+                    VViewChip(
+                      label: unavailable ? '측정 불가' : '참고용',
                       dense: true,
                       color: AppColors.warning,
                       textColor: Colors.white,
@@ -417,7 +437,7 @@ class _MetricBar extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              '${pct.round()}%',
+              unavailable ? '—' : '${pct.round()}%',
               style: context.text.titleSmall?.copyWith(
                 fontWeight: FontWeight.w800,
                 color: muted ? AppColors.warning : AppColors.primary,

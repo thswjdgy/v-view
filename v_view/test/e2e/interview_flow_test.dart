@@ -144,7 +144,10 @@ void main() {
     expect(find.byType(ReportScreen), findsOneWidget);
     expect(ai.feedbackCalls, 1);
     expect(find.text('세부 평가 지표'), findsOneWidget);
-    expect(find.textContaining('측정 불가'), findsOneWidget); // 카메라가 없었으므로
+    // 카메라가 없었으므로 시선은 "측정 불가" — 0% 대신 "—" 로 보이고 총점에서 빠진다
+    expect(find.text('측정 불가'), findsOneWidget);
+    expect(find.text('—'), findsWidgets);
+    expect(HistoryLocalDatasource().loadAll().single.gazeMeasured, isFalse);
 
     // 면접이 끝나면 복구 지점은 지워지고 기록은 저장된다
     expect(container.read(interviewSnapshotProvider), isNull);

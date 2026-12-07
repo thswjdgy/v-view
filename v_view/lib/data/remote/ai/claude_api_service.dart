@@ -145,7 +145,7 @@ $qaText
 시선 분산 횟수: ${gaze.distractionCount}회
 시선 분산 총 시간: ${gaze.totalDistractionSeconds.toStringAsFixed(1)}초
 최장 분산 시간: ${gaze.maxDistractionSeconds.toStringAsFixed(1)}초
-측정 품질: ${gaze.quality.name}
+측정 품질: ${gaze.quality.name}${gaze.quality == GazeQuality.unavailable ? ' (시선을 측정하지 못함 — 위 시선 수치는 무시하고 시선 관련 지적은 하지 말 것)' : ''}
 
 아래 형식의 JSON 객체 하나만 반환하세요.
 - improvements: 개선 포인트 TOP3 (각 항목에 근거 지표 1개 이상)

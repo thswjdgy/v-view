@@ -7,7 +7,7 @@
 [![Riverpod](https://img.shields.io/badge/Riverpod-2.6-purple)](https://riverpod.dev)
 [![OpenAI](https://img.shields.io/badge/OpenAI-gpt--4o--mini-green)](https://openai.com)
 [![Firebase](https://img.shields.io/badge/Firebase-Auth%2BFirestore-orange)](https://firebase.google.com)
-[![Tests](https://img.shields.io/badge/tests-144%20passed-brightgreen)](#testing)
+[![Tests](https://img.shields.io/badge/tests-149%20passed-brightgreen)](#testing)
 
 ---
 
@@ -181,7 +181,7 @@ flutter run -d <id> --dart-define-from-file=.env  # 디바이스 여러 개일 �
 [1] 코드 푸시 (git push)
         ↓
 [2] CI: 정적 분석 + 테스트 게이트
-        flutter analyze  →  flutter test (144개)
+        flutter analyze  →  flutter test (149개)
         ↓ (통과 시에만 진행)
 [3] 빌드 (Build Target 선택)
         ├─ Android APK   → flutter build apk --release
@@ -250,7 +250,7 @@ jobs:
 ### 배포 전 체크리스트
 
 - [x] `flutter analyze` — 이슈 없음
-- [x] `flutter test` — 144개 전체 통과
+- [x] `flutter test` — 149개 전체 통과
 - [x] `.env` 실제 키 설정 (미커밋 확인)
 - [x] `pubspec.yaml` 버전 (`1.1.0+2`)
 - [x] AndroidManifest 권한 (CAMERA, INTERNET, RECORD_AUDIO)
@@ -288,7 +288,7 @@ $ flutter test
 00:00 +5: GazeAnalyzer 분산 상태가 1초 미만이면 카운트되지 않는다
 00:01 +28: InterviewNotifier nextQuestion(답변있음) — 꼬리 질문 삽입 후 isFollowUp=true
 00:01 +37: SessionInputNotifier.isValid 필수 입력 3개 모두 있을 때 isValid = true
-00:08 +144: All tests passed!    ← ✅ 144개 전체 통과
+00:08 +149: All tests passed!    ← ✅ 149개 전체 통과
 ```
 
 ### 핵심 테스트 케이스 (Unit Test)
@@ -400,7 +400,7 @@ v-view/
 │   │   │   ├── local/            #   Hive datasources (레이어 4a)
 │   │   │   └── remote/           #   OpenAI·ML Kit·Firebase (레이어 4b)
 │   │   └── theme/                # AppTheme, AppColors
-│   ├── test/                     # 단위·위젯·E2E 테스트 (144개)
+│   ├── test/                     # 단위·위젯·E2E 테스트 (149개)
 │   ├── android/ · ios/           # 플랫폼 네이티브 설정
 │   └── pubspec.yaml
 ├── docs/                         # 설계·운영 문서

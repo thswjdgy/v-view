@@ -210,7 +210,7 @@ abstract final class AppTheme {
         actionsIconTheme: const IconThemeData(color: AppColors.onSurface, size: 24),
       ),
 
-      // ElevatedButton — 민트-틸 배경, Bold 18sp, 높이 56px
+      // ElevatedButton — 민트-틸 배경, Bold 16sp (주로 다이얼로그 버튼; 큰 CTA 는 VViewButton 18sp)
       // 3D press 그림자(하단 4px border)는 VViewButton 커스텀 위젯에서 구현
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ButtonStyle(
@@ -229,7 +229,7 @@ abstract final class AppTheme {
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           ),
           textStyle: WidgetStateProperty.all(
-            GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: 0),
+            GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: 0),
           ),
         ),
       ),
@@ -253,7 +253,7 @@ abstract final class AppTheme {
             width: 2,
           )),
           textStyle: WidgetStateProperty.all(
-            GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: 0),
+            GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: 0),
           ),
         ),
       ),

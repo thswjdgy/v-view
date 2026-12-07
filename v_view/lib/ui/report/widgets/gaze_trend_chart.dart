@@ -62,7 +62,8 @@ class _GazeTrendChartState extends State<GazeTrendChart> {
 
   @override
   Widget build(BuildContext context) {
-    final sorted = [...widget.recentSessions]
+    // 시선을 측정하지 못한 연습(0%)은 추이에서 뺀다
+    final sorted = widget.recentSessions.where((s) => s.gazeMeasured).toList()
       ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     final sessions = sorted.length > 5 ? sorted.sublist(sorted.length - 5) : sorted;
 

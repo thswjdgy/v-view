@@ -725,27 +725,25 @@ class _QuestionPanel extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Flexible(
-                      child: VViewChip(
-                        label: intent,
-                        icon: Icons.record_voice_over_rounded,
-                        dense: true,
-                        color: AppColors.secondaryContainer.withValues(alpha: 0.14),
-                        textColor: AppColors.secondary,
+                    // 칩이 길면 잘리지 않고 다음 줄로 내려간다.
+                    // "몇 번째 질문"은 위 진행 막대와 아래 1/N 표시에 있으니 여기선 생략
+                    Expanded(
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          if (isFollowUp)
+                            const VViewChip(label: '꼬리 질문', dense: true, selected: true),
+                          VViewChip(
+                            label: intent,
+                            icon: Icons.record_voice_over_rounded,
+                            dense: true,
+                            color: AppColors.secondaryContainer.withValues(alpha: 0.14),
+                            textColor: AppColors.secondary,
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      '질문 $current/$total',
-                      style: context.text.labelMedium?.copyWith(
-                        color: AppColors.onSurfaceVariant,
-                      ),
-                    ),
-                    if (isFollowUp) ...[
-                      const SizedBox(width: 6),
-                      const VViewChip(label: '꼬리 질문', dense: true, selected: true),
-                    ],
-                    const Spacer(),
                     IconButton(
                       onPressed: onReplay,
                       tooltip: '질문 다시 듣기',
@@ -991,7 +989,11 @@ class _LiveGazePill extends ConsumerWidget {
             children: [
               Text('시선 집중도', style: context.text.labelSmall),
               Text(
-                !hasFace && frames.isEmpty ? '측정 중' : '${rate.toStringAsFixed(0)}%',
+                kIsWeb
+                    ? '웹 미지원' // ML Kit 는 모바일에서만 동작
+                    : !hasFace && frames.isEmpty
+                        ? '측정 중'
+                        : '${rate.toStringAsFixed(0)}%',
                 style: context.text.titleSmall?.copyWith(
                   fontWeight: FontWeight.w900,
                   color: hasFace ? AppColors.primary : AppColors.onSurfaceVariant,
