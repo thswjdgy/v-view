@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/interview/interview_question.dart';
 import '../../domain/interview/question_bank.dart';
 import '../../domain/session_setup/session_input.dart';
+import '../../config/app_config.dart';
 import '../../data/remote/ai/claude_api_service.dart';
 import '../../domain/interview/interview_snapshot.dart';
 import 'interview_snapshot_provider.dart';
@@ -113,6 +114,11 @@ class InterviewNotifier extends StateNotifier<InterviewState> {
         elapsedSeconds: 0,
         questionStartedAt: 0,
         fromQuestionBank: false,
+      );
+    } on MissingApiKeyException {
+      state = state.copyWith(
+        phase: InterviewPhase.idle,
+        errorMessage: MissingApiKeyException.userMessage,
       );
     } on Exception catch (_) {
       state = state.copyWith(

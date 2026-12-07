@@ -8,21 +8,21 @@
 
 ```bash
 cd v_view
-flutter build apk --debug
+flutter build apk --debug --dart-define-from-file=.env
 # 출력: build/app/outputs/flutter-apk/app-debug.apk
 ```
 
 ### 릴리즈 빌드
 
 ```bash
-flutter build apk --release
+flutter build apk --release --dart-define-from-file=.env
 # 출력: build/app/outputs/flutter-apk/app-release.apk
 ```
 
 ### App Bundle (Google Play 권장)
 
 ```bash
-flutter build appbundle --release
+flutter build appbundle --release --dart-define-from-file=.env
 # 출력: build/app/outputs/bundle/release/app-release.aab
 ```
 
@@ -61,7 +61,7 @@ storeFile=app/v-view-release.jks
 
 ```bash
 # IPA 빌드
-flutter build ios --release
+flutter build ios --release --dart-define-from-file=.env
 
 # Xcode에서 Archive → Distribute App
 open v_view/ios/Runner.xcworkspace
@@ -89,7 +89,7 @@ flutterfire configure
 
 ```bash
 # APK 빌드 후 배포
-flutter build apk --release
+flutter build apk --release --dart-define-from-file=.env
 
 firebase appdistribution:distribute \
   build/app/outputs/flutter-apk/app-release.apk \
@@ -108,7 +108,7 @@ firebase appdistribution:distribute \
 ```bash
 # GitHub Actions 예시
 echo "OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}" > v_view/.env
-flutter build apk --release
+flutter build apk --release --dart-define-from-file=.env
 ```
 
 ---
@@ -118,9 +118,9 @@ flutter build apk --release
 배포 전 확인 사항:
 
 - [x] `flutter analyze` — 이슈 없음 (확인 완료)
-- [x] `flutter test` — 전체 통과 (45개)
+- [x] `flutter test` — 전체 통과 (144개)
 - [x] `.env`에 실제 API 키 설정 (`.env`는 미커밋)
-- [x] `pubspec.yaml` 버전 번호 업데이트 (`1.0.0+1`)
+- [x] `pubspec.yaml` 버전 번호 업데이트 (`1.1.0+2`)
 - [x] AndroidManifest.xml 권한 확인 (CAMERA, INTERNET, RECORD_AUDIO)
 - [x] 릴리즈 서명 적용 (`android/app/v-view-release.jks` + `key.properties`)
 - [ ] Firebase App Distribution 배포

@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -51,7 +50,6 @@ Future<void> _pump(
 
 void main() {
   setUpAll(() async {
-    dotenv.testLoad(fileInput: 'OPENAI_API_KEY=test');
     // 파일을 쓰지 않는 메모리 전용 상자 (테스트의 가짜 시간 구역에서 IO 대기로 멈추지 않게)
     final empty = Uint8List(0);
     await Future.wait([

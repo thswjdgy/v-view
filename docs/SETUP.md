@@ -47,7 +47,11 @@ flutter pub get
 ## 4. .env 설정 (API 키)
 
 > **중요**: `.env`는 `.gitignore`에 포함되어 있어 절대 커밋되지 않는다.
-> API 키를 코드에 직접 입력하는 방법은 사용하지 않는다.
+> API 키를 코드에 직접 입력하는 방법은 사용하지 않는다. `.env`는 실행할 때
+> `--dart-define-from-file=.env` 옵션으로 넘긴다 (`lib/config/app_config.dart` 가 읽는다).
+>
+> **키가 없어도 된다**: 옵션 없이 `flutter run` 하면 AI 맞춤 질문 대신 기본 질문 은행으로 연습할 수 있고,
+> `flutter run -d chrome --dart-define=VVIEW_DEMO=true` 로 로그인·키 없이 데모 모드를 볼 수 있다.
 
 ### 4-1. .env 파일 생성
 
@@ -93,21 +97,24 @@ flutter devices
 ### 실행
 
 ```bash
-# 기본 실행 (디버그 모드, 핫 리로드 지원)
-flutter run
+# 기본 실행 (디버그 모드, 핫 리로드 지원) — .env 의 API 키 사용
+flutter run --dart-define-from-file=.env
 
 # 디바이스가 여러 개일 때 지정
-flutter run -d <device-id>
+flutter run -d <device-id> --dart-define-from-file=.env
+
+# 데모 모드 (로그인·API 키 없이 예시 데이터로 체험)
+flutter run -d chrome --dart-define=VVIEW_DEMO=true
 ```
 
 **플랫폼별 실행 방법:**
 
 | 플랫폼 | 방법 |
 |---|---|
-| Android 에뮬레이터 | Android Studio에서 AVD 실행 후 `flutter run` |
-| Android 실기기 | USB 연결 + USB 디버깅 활성화 후 `flutter run` |
-| iOS 시뮬레이터 (macOS만) | `open -a Simulator` 후 `flutter run` |
-| iOS 실기기 (macOS만) | Xcode에서 서명 설정 후 `flutter run` |
+| Android 에뮬레이터 | Android Studio에서 AVD 실행 후 `flutter run --dart-define-from-file=.env` |
+| Android 실기기 | USB 연결 + USB 디버깅 활성화 후 `flutter run --dart-define-from-file=.env` |
+| iOS 시뮬레이터 (macOS만) | `open -a Simulator` 후 `flutter run --dart-define-from-file=.env` |
+| iOS 실기기 (macOS만) | Xcode에서 서명 설정 후 `flutter run --dart-define-from-file=.env` |
 
 > **카메라 기능**: 에뮬레이터/시뮬레이터에서는 카메라가 제한된다.
 > 시선 분석을 테스트하려면 실기기를 사용할 것.

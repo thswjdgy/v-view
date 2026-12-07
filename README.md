@@ -2,11 +2,39 @@
 
 > 카메라로 시선을 분석하고, OpenAI가 맞춤 질문과 피드백을 제공하는 모바일 면접 코칭 앱
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.38.9-blue)](https://flutter.dev)
+[![Flutter CI](https://github.com/thswjdgy/v-view/actions/workflows/flutter-ci.yml/badge.svg)](https://github.com/thswjdgy/v-view/actions/workflows/flutter-ci.yml)
+[![Flutter](https://img.shields.io/badge/Flutter-3.41-blue)](https://flutter.dev)
 [![Riverpod](https://img.shields.io/badge/Riverpod-2.6-purple)](https://riverpod.dev)
 [![OpenAI](https://img.shields.io/badge/OpenAI-gpt--4o--mini-green)](https://openai.com)
 [![Firebase](https://img.shields.io/badge/Firebase-Auth%2BFirestore-orange)](https://firebase.google.com)
-[![Tests](https://img.shields.io/badge/tests-45%20passed-brightgreen)](#testing)
+[![Tests](https://img.shields.io/badge/tests-144%20passed-brightgreen)](#testing)
+
+---
+
+## 빠른 시작 — 3분 안에 실행해 보기
+
+API 키나 계정 없이도 바로 돌려볼 수 있습니다. [Flutter SDK](https://docs.flutter.dev/get-started/install)만 있으면 됩니다.
+
+```bash
+git clone https://github.com/thswjdgy/v-view.git
+cd v-view/v_view
+flutter pub get
+
+# ① 데모 모드 — 로그인·API 키 없이 예시 기록과 예시 AI 응답으로 전체 흐름 체험
+flutter run -d chrome --dart-define=VVIEW_DEMO=true
+
+# ② 실제 AI 사용 — .env 에 OpenAI 키를 넣고 실행 (아래 3번 참고)
+flutter run --dart-define-from-file=.env
+```
+
+| 실행 방법 | 로그인 | AI 질문·피드백 | 시선 분석 |
+|---|---|---|---|
+| 데모 모드 (`VVIEW_DEMO=true`) | 생략 | 예시 응답 (비용 없음) | 모바일에서만 |
+| 키 없이 `flutter run` | 필요 | 기본 질문 은행 + 시선 지표 리포트로 대체 | 모바일에서만 |
+| `.env` 키와 함께 실행 | 필요 | OpenAI gpt-4o-mini | 모바일에서만 |
+
+> VS Code 를 쓰면 **실행 및 디버그** 메뉴에서 위 세 가지 실행 설정을 바로 고를 수 있습니다 (`.vscode/launch.json`).
+> 시선 분석(ML Kit)은 Android·iOS 기기에서만 동작하고, 웹에서는 "측정 불가"로 표시됩니다.
 
 ---
 
@@ -55,7 +83,7 @@
 
 | 분류 | 기술 | 버전 | 선택 이유 (→ 상세 ADR) |
 |---|---|---|---|
-| Framework | Flutter | 3.38.9 | Android/iOS 단일 코드베이스 ([ADR-001](#adr-001-크로스플랫폼-프레임워크로-flutter-선택)) |
+| Framework | Flutter | 3.41 | Android/iOS 단일 코드베이스 ([ADR-001](#adr-001-크로스플랫폼-프레임워크로-flutter-선택)) |
 | Language | Dart | 3.x | AOT 컴파일, 실시간 시선 처리 적합 |
 | State | Riverpod | 2.6.1 | 컴파일 타임 안전성, 테스트 용이 ([ADR-002](#adr-002-상태-관리-라이브러리로-riverpod-선택)) |
 | Vision | ML Kit Face Detection | 0.11 | 온디바이스 처리, 개인정보 보호 |
@@ -63,7 +91,7 @@
 | Local DB | Hive | 1.1.0 | Flutter 친화적 키-값 저장 ([ADR-003](#adr-003-로컬-저장소로-hive-선택)) |
 | Auth | Firebase Auth + Firestore | 5.x | 이메일 인증, 사용자 데이터 |
 | Network | Dio | 5.8 | 인터셉터, 타임아웃 설정 용이 |
-| Env | flutter_dotenv | 5.2.1 | API 키 코드 분리 |
+| Config | `--dart-define-from-file` | — | API 키를 코드·저장소 밖 `.env` 에서 실행 시 주입 (`lib/config/app_config.dart`) |
 | Chart | fl_chart | 0.70.2 | 시선 추이 시각화 |
 
 ---
@@ -78,9 +106,9 @@
 | 도구 | 버전 | 확인 명령 |
 |---|---|---|
 | OS | Windows 11 / macOS 13+ / Linux | — |
-| Flutter SDK | 3.38.9 (stable) | `flutter --version` |
+| Flutter SDK | 3.41 (stable) | `flutter --version` |
 | Dart | 3.10+ | `dart --version` |
-| JDK | 17 | `java -version` |
+| JDK | 17 또는 21 (Gradle 8.13 은 JDK 25 미지원) | `java -version` |
 | Android SDK | compileSdk 36 / minSdk 24 (Android 7.0+) | Android Studio → SDK Manager |
 | Android NDK | 28.2.13676358 | (Gradle 자동 설치) |
 | Git | 2.x | `git --version` |
@@ -102,8 +130,8 @@ flutter pub get          # → "Got dependencies!" 출력 시 성공
 
 ### 3. 환경 변수(.env) 설정 — API 키
 
-> **보안 원칙**: API 키는 코드에 하드코딩하지 않고 `.env` 파일로만 주입합니다.
-> `.env`는 `.gitignore`에 포함되어 **절대 커밋되지 않습니다.**
+> **보안 원칙**: API 키는 코드에 하드코딩하지 않고 `.env` 파일을 실행 옵션으로 넘겨 주입합니다.
+> `.env`는 `.gitignore`에 포함되어 **절대 커밋되지 않습니다.** 키가 없어도 앱은 빌드·실행됩니다.
 
 ```bash
 # macOS / Linux
@@ -119,14 +147,17 @@ OPENAI_API_KEY=sk-proj-...
 ```
 
 > API 키 발급: [platform.openai.com](https://platform.openai.com/api-keys) → **Create new secret key**
-> `pubspec.yaml`의 `flutter.assets`에 `.env`가 등록되어 있어야 런타임에 로드됩니다.
+> 키는 `flutter run --dart-define-from-file=.env` 로 넘깁니다. 이 옵션을 빼면 키 없이 실행됩니다.
+>
+> ⚠️ 앱에 넣은 키는 빌드 결과물(APK·웹)에 포함되어 추출될 수 있습니다. 개인 테스트용 키만 쓰고,
+> 공개 배포 시에는 서버(프록시)를 거쳐 호출하도록 바꿔야 합니다.
 
 ### 4. 앱 실행
 
 ```bash
-flutter devices          # 연결된 디바이스 확인
-flutter run              # 디버그 모드 (핫 리로드 지원)
-flutter run -d <id>      # 디바이스 여러 개일 때 지정
+flutter devices                                   # 연결된 디바이스 확인
+flutter run --dart-define-from-file=.env          # 디버그 모드 (핫 리로드 지원)
+flutter run -d <id> --dart-define-from-file=.env  # 디바이스 여러 개일 때 지정
 ```
 
 | 플랫폼 | 실행 방법 |
@@ -150,7 +181,7 @@ flutter run -d <id>      # 디바이스 여러 개일 때 지정
 [1] 코드 푸시 (git push)
         ↓
 [2] CI: 정적 분석 + 테스트 게이트
-        flutter analyze  →  flutter test (45개)
+        flutter analyze  →  flutter test (144개)
         ↓ (통과 시에만 진행)
 [3] 빌드 (Build Target 선택)
         ├─ Android APK   → flutter build apk --release
@@ -169,21 +200,22 @@ flutter run -d <id>      # 디바이스 여러 개일 때 지정
 
 ```bash
 # 디버그 빌드 (빠른 확인)
-flutter build apk --debug
+flutter build apk --debug --dart-define-from-file=.env
 # → build/app/outputs/flutter-apk/app-debug.apk
 
-# 릴리즈 빌드
-flutter build apk --release
+# 릴리즈 빌드 (android/key.properties 가 없으면 디버그 키로 서명)
+flutter build apk --release --dart-define-from-file=.env
 # → build/app/outputs/flutter-apk/app-release.apk (약 80MB)
 
 # App Bundle (Google Play 권장 포맷)
-flutter build appbundle --release
+flutter build appbundle --release --dart-define-from-file=.env
 # → build/app/outputs/bundle/release/app-release.aab
 ```
 
 ### CI/CD 개념 (GitHub Actions 예시)
 
-`.env`는 커밋하지 않으므로, 배포 빌드 시 **CI Secrets에서 주입**합니다.
+PR·푸시마다 분석과 테스트를 자동으로 돌리는 워크플로가 저장소에 있습니다 (`.github/workflows/flutter-ci.yml`).
+아래는 배포까지 확장할 때의 예시입니다. `.env`는 커밋하지 않으므로 **CI Secrets에서 주입**합니다.
 
 ```yaml
 # .github/workflows/build.yml (개념 예시)
@@ -197,21 +229,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
-        with: { flutter-version: '3.38.9' }
+        with: { flutter-version: '3.41.4' }
       - run: cd v_view && flutter pub get
       - run: cd v_view && flutter analyze          # 정적 분석 게이트
-      - run: cd v_view && flutter test             # 테스트 게이트 (45개)
+      - run: cd v_view && flutter test             # 테스트 게이트
       - run: echo "OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}" > v_view/.env
-      - run: cd v_view && flutter build apk --release
+      - run: cd v_view && flutter build apk --release --dart-define-from-file=.env
       # → 산출 APK를 Firebase App Distribution으로 배포
 ```
 
 ### 배포 전 체크리스트
 
 - [x] `flutter analyze` — 이슈 없음
-- [x] `flutter test` — 45개 전체 통과
+- [x] `flutter test` — 144개 전체 통과
 - [x] `.env` 실제 키 설정 (미커밋 확인)
-- [x] `pubspec.yaml` 버전 (`1.0.0+1`)
+- [x] `pubspec.yaml` 버전 (`1.1.0+2`)
 - [x] AndroidManifest 권한 (CAMERA, INTERNET, RECORD_AUDIO)
 - [x] 릴리즈 서명 (`v-view-release.jks` + `key.properties`)
 - [ ] Firebase App Distribution 배포
@@ -247,7 +279,7 @@ $ flutter test
 00:00 +5: GazeAnalyzer 분산 상태가 1초 미만이면 카운트되지 않는다
 00:01 +28: InterviewNotifier nextQuestion(답변있음) — 꼬리 질문 삽입 후 isFollowUp=true
 00:01 +37: SessionInputNotifier.isValid 필수 입력 3개 모두 있을 때 isValid = true
-00:01 +45: All tests passed!     ← ✅ 45개 전체 통과
+00:08 +144: All tests passed!    ← ✅ 144개 전체 통과
 ```
 
 ### 핵심 테스트 케이스 (Unit Test)
@@ -359,7 +391,7 @@ v-view/
 │   │   │   ├── local/            #   Hive datasources (레이어 4a)
 │   │   │   └── remote/           #   OpenAI·ML Kit·Firebase (레이어 4b)
 │   │   └── theme/                # AppTheme, AppColors
-│   ├── test/                     # 단위·위젯 테스트 (45개)
+│   ├── test/                     # 단위·위젯·E2E 테스트 (144개)
 │   ├── android/ · ios/           # 플랫폼 네이티브 설정
 │   └── pubspec.yaml
 ├── docs/                         # 설계·운영 문서

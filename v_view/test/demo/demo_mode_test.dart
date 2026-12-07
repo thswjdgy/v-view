@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:v_view/data/local/history/history_local_datasource.dart';
@@ -13,7 +12,6 @@ import 'package:v_view/domain/session_setup/session_input.dart';
 
 void main() {
   setUpAll(() async {
-    dotenv.testLoad(fileInput: 'OPENAI_API_KEY=test');
     final empty = Uint8List(0);
     await Hive.openBox<Map>('history', bytes: empty);
     await Hive.openBox<Map>('reports', bytes: empty);

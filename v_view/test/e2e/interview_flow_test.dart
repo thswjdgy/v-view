@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -75,7 +74,6 @@ Future<void> _settle(WidgetTester tester, [int ms = 600]) async {
 
 void main() {
   setUpAll(() async {
-    dotenv.testLoad(fileInput: 'OPENAI_API_KEY=test');
     final empty = Uint8List(0);
     await Future.wait([
       Hive.openBox<Map>('sessions', bytes: empty),

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../../../config/app_config.dart';
 import '../../../domain/session_setup/session_input.dart';
 import '../../../domain/interview/interview_question.dart';
 import '../../../domain/report/session_report.dart';
@@ -21,7 +21,7 @@ class ClaudeApiService {
       connectTimeout: const Duration(seconds: _timeoutSeconds),
       receiveTimeout: const Duration(seconds: _timeoutSeconds),
       headers: {
-        'Authorization': 'Bearer ${dotenv.env['OPENAI_API_KEY'] ?? ''}',
+        'Authorization': 'Bearer ${AppConfig.openAiApiKey}',
         'Content-Type': 'application/json',
       },
     ));
@@ -31,10 +31,16 @@ class ClaudeApiService {
       ..add(_NetworkErrorInterceptor());
   }
 
+  /// 키가 없으면 네트워크를 타지 않고 바로 알린다 (401 을 기다리지 않게)
+  void _requireKey() {
+    if (!AppConfig.hasOpenAiKey) throw const MissingApiKeyException();
+  }
+
   static const _jsonSystem =
       '반드시 유효한 JSON만 반환하세요. 설명이나 마크다운 코드블록을 포함하지 마세요.';
 
   Future<List<InterviewQuestion>> generateQuestions(SessionInput input) async {
+    _requireKey();
     final response = await _dio.post('/chat/completions', data: {
       'model': _model,
       'messages': [
@@ -51,6 +57,7 @@ class ClaudeApiService {
     required String userAnswer,
     InterviewerStyle style = InterviewerStyle.standard,
   }) async {
+    _requireKey();
     final response = await _dio.post('/chat/completions', data: {
       'model': _model,
       'messages': [
@@ -67,6 +74,7 @@ class ClaudeApiService {
     required GazeMetrics gazeMetrics,
     InterviewerStyle style = InterviewerStyle.standard,
   }) async {
+    _requireKey();
     final response = await _dio.post('/chat/completions', data: {
       'model': _model,
       'messages': [

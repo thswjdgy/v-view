@@ -27,7 +27,7 @@
 
 ```
 lib/
-├── main.dart                          # 앱 진입점 — Hive 초기화, flutter_dotenv 로드
+├── main.dart                          # 앱 진입점 — Hive·Firebase 초기화 (데모 모드면 예시 데이터)
 ├── app.dart                           # MaterialApp 정의, 홈 화면 연결
 │
 ├── ui/                                # [Presentation] 사용자에게 보이는 화면·위젯
@@ -170,7 +170,7 @@ graph TB
 `lib/ui/` 아래 `새화면_screen.dart`를 만들고, `app.dart`에서 `Navigator.push` 경로 한 줄만 추가하면 됩니다.
 
 **API 호출은 어느 레이어에서 하나요?**
-`Data` 레이어의 `claude_api_service.dart` 한 파일에서만 합니다. API 키는 `.env`에서 읽어오며, 코드 어디에도 직접 쓰지 않습니다.
+`Data` 레이어의 `claude_api_service.dart` 한 파일에서만 합니다. API 키는 실행 시 `--dart-define-from-file=.env` 로 넘긴 값을 `lib/config/app_config.dart` 에서 읽으며, 코드 어디에도 직접 쓰지 않습니다. 키가 없으면 네트워크를 타지 않고 기본 질문 은행·최소 리포트로 대체합니다.
 
 **시선 계산 규칙(1초 임계값·응시율 공식)은 어디에 있나요?**
 규칙의 결과 모양(`GazeMetrics`)은 `Domain` 레이어에 정의하고, 실제 1000ms 카운트 계산은 `Application` 레이어의 `GazeNotifier`가 실행합니다.
