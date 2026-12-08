@@ -10,9 +10,9 @@ import '../domain/session_setup/session_input.dart';
 /// 발표·시연용 데모 모드. 빌드할 때만 켤 수 있다:
 ///   flutter run -d chrome --dart-define=VVIEW_DEMO=true
 ///
-/// - 로그인 없이 메인 화면으로 들어간다
+/// - 로그인·회원가입은 이 PC 브라우저에만 저장하는 계정을 쓴다 ([LocalAuthService], 서버 없음)
 /// - AI 대신 기기 안의 예시 응답을 쓴다 (비용·외부 전송 없음, [DemoApiService])
-/// - 처음 켤 때 연습 기록 4개를 넣어 둔다
+/// - 체험 계정(demo@v-view.app)에 연습 기록 4개를 넣어 둔다. 새로 가입한 계정은 빈 기록으로 시작
 /// 일반 빌드에서는 false 로 컴파일되어 아무 영향이 없다.
 const kDemoMode = bool.fromEnvironment('VVIEW_DEMO');
 

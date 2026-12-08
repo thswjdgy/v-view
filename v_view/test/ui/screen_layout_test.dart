@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:v_view/data/local/history/history_local_datasource.dart';
+import 'package:v_view/domain/auth/user_model.dart';
 import 'package:v_view/domain/history/session_history.dart';
 import 'package:v_view/domain/session_setup/session_input.dart';
 import 'package:v_view/state/auth/auth_provider.dart';
@@ -117,6 +118,49 @@ void main() {
     await _pump(tester, const ProfileScreen());
     expect(findText('주간 목표'), findsOneWidget);
     expect(findText('시선 이탈 알림'), findsOneWidget);
+  });
+
+  testWidgets('마이 — 로그인한 계정의 내 정보(아이디·가입일)와 탈퇴 버튼', (tester) async {
+    await _pump(tester, const ProfileScreen(), overrides: [
+      authStateProvider.overrideWith((ref) => Stream.value(UserModel(
+            uid: 'u1',
+            email: 'very.long.email.address.for.test@example-company.co.kr',
+            name: '손정효',
+            createdAt: DateTime(2026, 12, 1),
+          ))),
+    ]);
+    expect(findText('손정효님'), findsOneWidget);
+    await tester.scrollUntilVisible(findText('가입일'), 200);
+    expect(findText('아이디 (이메일)'), findsOneWidget);
+    expect(findText('2026.12.01'), findsOneWidget);
+    expect(findText('이메일 계정'), findsOneWidget);
+    await tester.scrollUntilVisible(findText('회원 탈퇴'), 300);
+    expect(findText('회원 탈퇴'), findsOneWidget);
+
+    // 이름 바꾸기 창
+    await tester.scrollUntilVisible(findText('이름'), -300);
+    await tester.tap(findText('이름'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(findText('이름 바꾸기'), findsOneWidget);
+  });
+
+  testWidgets('기록 — 시선을 측정한 기록이 없으면 응시율을 0% 대신 — 로', (tester) async {
+    HistoryLocalDatasource().save(SessionHistoryItem(
+      id: 'u1',
+      createdAt: DateTime.now(),
+      interviewType: InterviewType.job,
+      position: '콘텐츠 마케터',
+      company: '그린테이블',
+      gazeRate: 0,
+      distractionCount: 0,
+      totalQuestions: 3,
+      totalDurationSeconds: 60,
+      gazeMeasured: false,
+    ));
+    addTearDown(() => HistoryLocalDatasource().deleteAll());
+    await _pump(tester, const HistoryListScreen());
+    expect(findText('—'), findsNWidgets(3)); // 평균·최고 응시율 + 기록 카드의 점수 원
+    expect(findText('0%'), findsNothing);
   });
 
   testWidgets('탭을 바꾸면 그 탭은 맨 위부터 보인다', (tester) async {

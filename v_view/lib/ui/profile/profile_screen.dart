@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import '../../domain/stats/practice_stats.dart';
 import '../../state/auth/auth_provider.dart'
     show authStateProvider, authNotifierProvider;
@@ -16,7 +17,8 @@ import '../../demo/demo_mode.dart';
 
 const kAppVersion = '1.1.0';
 
-/// 마이 탭 — 프로필, 연습 통계, 주간 목표 설정, 데이터 관리, 개인정보 안내, 로그아웃.
+/// 마이 탭 — 프로필, 연습 통계, 내 정보(아이디·가입일·이름 변경), 주간 목표,
+/// 면접 설정, 데이터 관리, 개인정보 안내, 로그아웃·회원 탈퇴.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -26,9 +28,7 @@ class ProfileScreen extends ConsumerWidget {
     final items = ref.watch(historyProvider);
     final settings = ref.watch(settingsProvider);
 
-    final name = (user?.displayName?.trim().isNotEmpty ?? false)
-        ? user!.displayName!.trim()
-        : (user?.email?.split('@').first ?? '면접러');
+    final name = user?.displayName ?? '면접러';
     final email = user?.email ?? '';
 
     return Scaffold(
@@ -108,6 +108,38 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 24),
+
+            // ── 내 정보 ──
+            if (user != null) ...[
+              const SectionHeader(title: '내 정보', icon: Icons.badge_outlined),
+              const SizedBox(height: 10),
+              VViewCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    _AccountRow(
+                      label: '이름',
+                      value: user.name.trim().isEmpty ? '이름 없음' : user.name.trim(),
+                      onEdit: () => showDialog(
+                        context: context,
+                        builder: (_) => _EditNameDialog(initial: user.name.trim()),
+                      ),
+                    ),
+                    const Divider(indent: 20, endIndent: 20),
+                    _AccountRow(label: '아이디 (이메일)', value: user.email),
+                    const Divider(indent: 20, endIndent: 20),
+                    _AccountRow(label: '가입일', value: DateFormat('yyyy.MM.dd').format(user.createdAt)),
+                    const Divider(indent: 20, endIndent: 20),
+                    _AccountRow(
+                      label: '계정 종류',
+                      value: kDemoMode ? '이 PC 계정' : '이메일 계정',
+                      note: kDemoMode ? '가입 정보와 기록은 이 PC 브라우저에만 저장돼요.' : null,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+            ],
 
             // ── 주간 목표 ──
             const SectionHeader(title: '주간 목표', icon: Icons.flag_rounded),
@@ -205,7 +237,7 @@ class ProfileScreen extends ConsumerWidget {
                     title: '연습 기록 전체 삭제',
                     subtitle: items.isEmpty
                         ? '삭제할 기록이 없어요'
-                        : '기기에 저장된 리포트 ${items.length}개를 삭제해요',
+                        : '내 계정에 저장된 리포트 ${items.length}개를 삭제해요',
                     enabled: items.isNotEmpty,
                     onTap: () => _confirmDeleteAll(context, ref),
                   ),
@@ -224,7 +256,9 @@ class ProfileScreen extends ConsumerWidget {
                   _Bullet('카메라 영상은 기기에서 실시간 시선 분석 후 즉시 폐기됩니다.'),
                   _Bullet('원본 영상·오디오·업로드 파일은 저장되지 않습니다.'),
                   _Bullet('저장 항목: 입력 텍스트, 시선 지표, 리포트 (기기 로컬만)'),
-                  _Bullet('AI 질문/피드백 생성 시 입력 텍스트만 OpenAI API로 전송됩니다.'),
+                  _Bullet(kDemoMode
+                      ? '로컬 모드에서는 AI 대신 예시 응답을 써서 입력 내용이 외부로 전송되지 않습니다.'
+                      : 'AI 질문/피드백 생성 시 입력 텍스트만 OpenAI API로 전송됩니다.'),
                 ],
               ),
             ),
@@ -239,7 +273,10 @@ class ProfileScreen extends ConsumerWidget {
                 children: const [
                   _InfoTile(label: '버전', value: kAppVersion),
                   Divider(indent: 20, endIndent: 20),
-                  _InfoTile(label: 'AI 모델', value: 'OpenAI gpt-4o-mini'),
+                  _InfoTile(
+                    label: 'AI 모델',
+                    value: kDemoMode ? '예시 응답 (로컬 모드)' : 'OpenAI gpt-4o-mini',
+                  ),
                   Divider(indent: 20, endIndent: 20),
                   _InfoTile(
                     label: '시선 분석',
@@ -250,21 +287,35 @@ class ProfileScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 28),
 
-            if (kDemoMode)
+            if (kDemoMode) ...[
               VViewBanner(
-                icon: Icons.play_circle_outline_rounded,
+                icon: Icons.computer_rounded,
                 child: KeepAllText(
-                  '데모 모드로 체험 중이에요. 로그인 없이 예시 기록과 예시 AI 응답을 보여드려요.',
+                  '로컬 모드로 실행 중이에요. 계정과 기록은 이 PC 브라우저에만 저장되고, AI 대신 예시 응답을 보여드려요.',
                   style: context.text.bodySmall?.copyWith(color: AppColors.onSurface),
                 ),
-              )
-            else
+              ),
+              const SizedBox(height: 16),
+            ],
             VViewButton(
               label: '로그아웃',
               leadingIcon: Icons.logout_rounded,
               variant: VViewButtonVariant.outline,
               onPressed: () => _confirmSignOut(context, ref),
             ),
+            if (user != null) ...[
+              const SizedBox(height: 8),
+              Center(
+                child: TextButton(
+                  onPressed: () => showDialog(
+                    context: context,
+                    builder: (_) => _DeleteAccountDialog(uid: user.uid),
+                  ),
+                  style: TextButton.styleFrom(foregroundColor: AppColors.onSurfaceVariant),
+                  child: const Text('회원 탈퇴'),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -314,7 +365,7 @@ class ProfileScreen extends ConsumerWidget {
       context: context,
       builder: (dialogCtx) => AlertDialog(
         title: const Text('로그아웃'),
-        content: const Text('로그아웃할까요? 기기에 저장된 기록은 유지됩니다.'),
+        content: const Text('로그아웃할까요? 내 기록은 그대로 남아 다시 로그인하면 볼 수 있어요.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
@@ -447,6 +498,225 @@ class _Bullet extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// 내 정보 한 줄 — 이름표와 값, 바꿀 수 있으면 연필 버튼
+class _AccountRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final String? note;
+  final VoidCallback? onEdit;
+  const _AccountRow({required this.label, required this.value, this.note, this.onEdit});
+
+  @override
+  Widget build(BuildContext context) {
+    final row = Padding(
+      padding: EdgeInsets.fromLTRB(20, 14, onEdit == null ? 20 : 14, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label,
+                  style: context.text.bodyMedium?.copyWith(color: AppColors.onSurfaceVariant)),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(value, textAlign: TextAlign.end, style: context.text.titleSmall),
+              ),
+              if (onEdit != null) ...[
+                const SizedBox(width: 6),
+                const Icon(Icons.edit_outlined, size: 18, color: AppColors.primary),
+              ],
+            ],
+          ),
+          if (note != null) ...[
+            const SizedBox(height: 6),
+            KeepAllText(note!, style: context.text.bodySmall),
+          ],
+        ],
+      ),
+    );
+    if (onEdit == null) return row;
+    return Tappable(label: '$label 바꾸기', onTap: onEdit, child: row);
+  }
+}
+
+class _EditNameDialog extends ConsumerStatefulWidget {
+  final String initial;
+  const _EditNameDialog({required this.initial});
+
+  @override
+  ConsumerState<_EditNameDialog> createState() => _EditNameDialogState();
+}
+
+class _EditNameDialogState extends ConsumerState<_EditNameDialog> {
+  late final _ctrl = TextEditingController(text: widget.initial);
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final name = _ctrl.text.trim();
+    if (name.isEmpty) {
+      setState(() => _error = '이름을 입력해 주세요.');
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await ref.read(authNotifierProvider.notifier).updateName(name);
+      if (mounted) Navigator.pop(context);
+    } on Exception catch (e) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = e.toString().replaceFirst('Exception: ', '');
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('이름 바꾸기'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _ctrl,
+            autofocus: true,
+            maxLength: 20,
+            onSubmitted: (_) => _saving ? null : _save(),
+            decoration: const InputDecoration(
+              hintText: '홍길동',
+              prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
+            ),
+          ),
+          if (_error != null)
+            Text(_error!, style: context.text.bodySmall?.copyWith(color: AppColors.error)),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.pop(context),
+          child: const Text('취소'),
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(minimumSize: const Size(0, 44)),
+          onPressed: _saving ? null : _save,
+          child: _saving
+              ? const SizedBox(
+                  width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Text('저장'),
+        ),
+      ],
+    );
+  }
+}
+
+class _DeleteAccountDialog extends ConsumerStatefulWidget {
+  final String uid;
+  const _DeleteAccountDialog({required this.uid});
+
+  @override
+  ConsumerState<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
+  final _ctrl = TextEditingController();
+  bool _deleting = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _delete() async {
+    if (_ctrl.text.isEmpty) {
+      setState(() => _error = '비밀번호를 입력해 주세요.');
+      return;
+    }
+    setState(() {
+      _deleting = true;
+      _error = null;
+    });
+    final nav = Navigator.of(context);
+    try {
+      await ref.read(authNotifierProvider.notifier).deleteAccount(widget.uid, _ctrl.text);
+      // 계정이 없어지면 앱 루트가 로그인 화면으로 바꾼다
+      if (nav.canPop()) nav.pop();
+    } on Exception catch (e) {
+      if (mounted) {
+        setState(() {
+          _deleting = false;
+          _error = e.toString().replaceFirst('Exception: ', '');
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('회원 탈퇴'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          KeepAllText(
+            '계정과 이 기기에 저장된 내 연습 기록·리포트가 모두 삭제되고 되돌릴 수 없어요. '
+            '계속하려면 비밀번호를 입력해 주세요.',
+            style: context.text.bodyMedium?.copyWith(color: AppColors.onSurfaceVariant),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _ctrl,
+            obscureText: true,
+            autofillHints: const [AutofillHints.password],
+            onSubmitted: (_) => _deleting ? null : _delete(),
+            decoration: const InputDecoration(
+              hintText: '비밀번호',
+              prefixIcon: Icon(Icons.lock_outline_rounded, size: 20),
+            ),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Text(_error!, style: context.text.bodySmall?.copyWith(color: AppColors.error)),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _deleting ? null : () => Navigator.pop(context),
+          child: const Text('취소'),
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.secondaryContainer,
+            foregroundColor: Colors.white,
+            minimumSize: const Size(0, 44),
+          ),
+          onPressed: _deleting ? null : _delete,
+          child: _deleting
+              ? const SizedBox(
+                  width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Text('탈퇴하기'),
+        ),
+      ],
     );
   }
 }

@@ -7,9 +7,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:v_view/app.dart';
+import 'package:v_view/data/local/hive_service.dart';
 import 'package:v_view/data/remote/auth/auth_service.dart';
 import 'package:v_view/data/remote/auth/firebase_service.dart';
 import 'package:v_view/domain/auth/auth_validator.dart';
+import 'package:v_view/domain/auth/user_model.dart';
 import 'package:v_view/state/auth/auth_provider.dart';
 import 'package:v_view/theme/app_theme.dart';
 import 'package:v_view/ui/auth/login_screen.dart';
@@ -18,11 +20,18 @@ import 'package:v_view/ui/shell/main_shell.dart';
 
 import '../helpers/finders.dart';
 
-class _FakeUser extends Fake implements User {
+final _user = UserModel(
+  uid: 'qa',
+  email: 'qa@example.com',
+  name: 'QA',
+  createdAt: DateTime(2026, 12, 1),
+);
+
+/// 계정별 저장소 전환을 디스크 없이 기록만 한다
+class _FakeAccountStorage extends AccountStorage {
+  final opened = <String>[];
   @override
-  String? get displayName => 'QA';
-  @override
-  String? get email => 'qa@example.com';
+  Future<void> use(String uid) async => opened.add(uid);
 }
 
 /// Firebase 없이 쓰는 가짜 인증 서비스 — 이 테스트에서는 서버 요청이 일어나면 안 된다.
@@ -95,13 +104,15 @@ void main() {
 
     testWidgets('온보딩 → 로그인 → (로그인) 메인 → (로그아웃) 로그인', (tester) async {
       Hive.box('settings').put('onboarding_seen', false);
-      final auth = StreamController<User?>();
+      final auth = StreamController<UserModel?>();
       addTearDown(auth.close);
+      final storage = _FakeAccountStorage();
 
       await tester.pumpWidget(ProviderScope(
         overrides: [
           authServiceProvider.overrideWithValue(_FakeAuthService()),
           authStateProvider.overrideWith((ref) => auth.stream),
+          accountStorageProvider.overrideWithValue(storage),
         ],
         child: MaterialApp(theme: AppTheme.light, home: const AuthGate()),
       ));
@@ -115,10 +126,12 @@ void main() {
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(Hive.box('settings').get('onboarding_seen'), isTrue);
 
-      // 로그인 성공 → 메인
-      auth.add(_FakeUser());
+      // 로그인 성공 → 그 계정의 기록 저장소를 연 뒤 메인
+      auth.add(_user);
       await tester.pump(const Duration(seconds: 1));
+      await tester.pump(); // 저장소를 연 뒤 메인을 그린다
       expect(find.byType(MainShell), findsOneWidget);
+      expect(storage.opened, ['qa']);
       expect(find.byType(LoginScreen), findsNothing);
 
       // 로그아웃 → 다시 로그인 화면 (예전에는 메인에 그대로 남았다)

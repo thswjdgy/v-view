@@ -18,8 +18,8 @@ if errorlevel 1 (
 echo.
 echo  v-view 로컬 실행
 echo  ----------------------------------------------
-echo   [1] 데모 모드  - 로그인·API 키 없이 예시 데이터로 바로 체험 (기본)
-echo   [2] 실제 모드  - .env 의 OpenAI 키 사용, 로그인 필요
+echo   [1] 로컬 모드  - 이 PC 에만 저장되는 계정으로 회원가입·로그인, API 키 없이 예시 AI 응답 (기본)
+echo   [2] 실제 모드  - .env 의 OpenAI 키 사용, Firebase 계정으로 로그인
 echo  ----------------------------------------------
 set "MODE=1"
 set /p "MODE=번호를 고르고 Enter (그냥 Enter = 1): "
@@ -35,7 +35,8 @@ if errorlevel 1 (
 
 if "%MODE%"=="2" goto real
 
-echo 데모 모드로 실행합니다. 처음에는 브라우저가 뜨기까지 1~2분 걸려요.
+echo 로컬 모드로 실행합니다. 로그인 화면에서 회원가입하거나 [체험 계정으로 둘러보기]를 누르세요.
+echo 처음에는 브라우저가 뜨기까지 1~2분 걸려요.
 echo 끝내려면 이 창에서 q 를 누르세요.
 call flutter run -d chrome --dart-define=VVIEW_DEMO=true
 goto end

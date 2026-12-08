@@ -194,6 +194,9 @@ class _StatsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final avg = PracticeStats.averageGazeRate(items);
     final best = PracticeStats.bestGazeRate(items);
+    // 시선을 측정한 기록이 하나도 없으면 0% 대신 '—' (0% 는 "전혀 안 봤다" 로 읽힌다)
+    final measured = items.any((e) => e.gazeMeasured);
+    String pct(double v) => measured ? '${v.toStringAsFixed(0)}%' : '—';
     return Row(
       children: [
         Expanded(
@@ -208,7 +211,7 @@ class _StatsRow extends StatelessWidget {
         Expanded(
           child: _StatTile(
             label: '평균 응시율',
-            value: '${avg.toStringAsFixed(0)}%',
+            value: pct(avg),
             icon: Icons.visibility_rounded,
             color: AppColors.tertiaryContainer,
           ),
@@ -217,7 +220,7 @@ class _StatsRow extends StatelessWidget {
         Expanded(
           child: _StatTile(
             label: '최고 응시율',
-            value: '${best.toStringAsFixed(0)}%',
+            value: pct(best),
             icon: Icons.emoji_events_rounded,
             color: AppColors.secondaryContainer,
           ),

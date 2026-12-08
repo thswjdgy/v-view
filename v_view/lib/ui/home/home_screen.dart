@@ -32,7 +32,7 @@ class HomeScreen extends ConsumerWidget {
     final items = ref.watch(historyProvider);
     final user = ref.watch(authStateProvider).valueOrNull;
     final settings = ref.watch(settingsProvider);
-    final name = _displayName(user?.displayName, user?.email);
+    final name = user?.displayName;
 
     // 리포트 화면의 총점과 같은 기준으로 최근 5회 평균을 낸다
     final reports = [
@@ -112,11 +112,6 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  static String? _displayName(String? displayName, String? email) {
-    if (displayName != null && displayName.trim().isNotEmpty) return displayName.trim();
-    if (email != null && email.contains('@')) return email.split('@').first;
-    return null;
-  }
 }
 
 class _Wordmark extends StatelessWidget {

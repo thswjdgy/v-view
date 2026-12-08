@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../data/local/auth/local_auth_service.dart';
+import '../../demo/demo_mode.dart';
 import '../../domain/auth/auth_validator.dart';
 import '../../state/auth/auth_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/keep_all_text.dart';
 import '../../widgets/labeled_field.dart';
 import '../../widgets/v_bot_mascot.dart';
 import '../../widgets/v_view_button.dart';
@@ -44,6 +47,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     await ref
         .read(authNotifierProvider.notifier)
         .signIn(_emailCtrl.text.trim(), _pwCtrl.text);
+  }
+
+  /// 로컬 모드: 예시 기록이 든 체험 계정으로 바로 들어간다
+  Future<void> _loginSample() async {
+    FocusScope.of(context).unfocus();
+    setState(() => _localError = null);
+    await ref.read(authNotifierProvider.notifier).signIn(
+        LocalAuthService.sampleEmail, LocalAuthService.samplePassword);
   }
 
   /// 비밀번호 재설정 메일 보내기 (InterviewAI 앱의 비밀번호 찾기를 옮김)
@@ -102,6 +113,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 textAlign: TextAlign.center,
                 style: context.text.bodyMedium?.copyWith(color: AppColors.onSurfaceVariant),
               ),
+              if (kDemoMode) ...[
+                const SizedBox(height: 20),
+                VViewBanner(
+                  icon: Icons.computer_rounded,
+                  child: KeepAllText(
+                    '로컬 모드 — 이 PC 브라우저에만 저장되는 계정이에요. 처음이면 회원가입부터 해 주세요.',
+                    style: context.text.bodySmall?.copyWith(color: AppColors.onSurface),
+                  ),
+                ),
+              ],
               const SizedBox(height: 32),
               LabeledField(
                 label: '이메일',
@@ -131,17 +152,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   onPressed: () => setState(() => _obscure = !_obscure),
                 ),
               ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: isLoading ? null : _openPasswordReset,
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.onSurfaceVariant,
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              // 로컬 계정은 메일을 보낼 수 없어 비밀번호 찾기를 숨긴다
+              if (!kDemoMode)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: isLoading ? null : _openPasswordReset,
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.onSurfaceVariant,
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                    ),
+                    child: const Text('비밀번호를 잊으셨나요?'),
                   ),
-                  child: const Text('비밀번호를 잊으셨나요?'),
                 ),
-              ),
               if (error != null) ...[
                 const SizedBox(height: 6),
                 VViewBanner(
@@ -161,6 +184,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 onPressed: isLoading ? null : _openSignup,
                 child: const Text('계정이 없으신가요? 회원가입'),
               ),
+              if (kDemoMode) ...[
+                const SizedBox(height: 20),
+                VViewButton(
+                  label: '체험 계정으로 둘러보기',
+                  leadingIcon: Icons.play_circle_outline_rounded,
+                  variant: VViewButtonVariant.outline,
+                  onPressed: isLoading ? null : _loginSample,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '예시 연습 기록 4개가 들어 있어요 · ${LocalAuthService.sampleEmail}',
+                  textAlign: TextAlign.center,
+                  style: context.text.bodySmall,
+                ),
+              ],
             ],
           ),
         ),
