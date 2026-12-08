@@ -11,6 +11,20 @@
 
 ---
 
+## 내 PC에서 바로 실행하기 (가장 쉬운 방법)
+
+[Flutter SDK](https://docs.flutter.dev/get-started/install)와 Chrome 만 있으면 됩니다.
+
+| 운영체제 | 실행 |
+|---|---|
+| Windows | 저장소 폴더의 **`run-web.bat`** 를 더블클릭 → `1`(데모) 또는 `2`(실제) 선택 |
+| macOS·Linux | `./run-web.sh` (데모) 또는 `./run-web.sh real` (실제) |
+
+- **데모 모드**: 로그인·API 키 없이 예시 기록과 예시 AI 응답으로 질문 생성 → 면접 → 리포트 → 기록을 체험합니다.
+- **실제 모드**: `v_view/.env` 에 `OPENAI_API_KEY` 를 넣고 실행하면 실제 AI 질문·피드백을 받습니다 (로그인 필요).
+- 처음 실행할 때는 컴파일 때문에 브라우저가 뜨기까지 1~2분 걸립니다. 끝내려면 실행 창에서 `q`.
+- 시선 분석(카메라)은 Android·iOS 앱에서만 동작하고, 브라우저에서는 "웹 미지원"으로 표시됩니다.
+
 ## 웹에서 바로 써보기
 
 설치 없이 브라우저로 열 수 있습니다 → **https://thswjdgy.github.io/v-view/app/**
