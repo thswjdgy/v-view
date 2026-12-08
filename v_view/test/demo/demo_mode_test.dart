@@ -59,5 +59,21 @@ void main() {
     expect(fb.improvements.length, 3);
     expect(fb.evaluations.first?.score, inInclusiveRange(40, 92));
     expect(fb.evaluations[1], isNull);
+    // 시선을 측정하지 못했으면 시선을 지적하지 않고 측정 환경을 안내한다
+    final titles = fb.improvements.map((e) => e.title);
+    expect(titles, contains('시선 측정 환경 점검'));
+    expect(titles, isNot(contains('화면 응시 유지')));
+
+    final measured = await api.generateFeedback(
+      qaList: [QuestionAnswer(question: qs.first, userAnswer: '답변', answerDurationSeconds: 10)],
+      gazeMetrics: const GazeMetrics(
+        gazeRate: 62,
+        distractionCount: 4,
+        totalDistractionSeconds: 9,
+        maxDistractionSeconds: 3,
+        quality: GazeQuality.normal,
+      ),
+    );
+    expect(measured.improvements.map((e) => e.title), contains('화면 응시 유지'));
   });
 }

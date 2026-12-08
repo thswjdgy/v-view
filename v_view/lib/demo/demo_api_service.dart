@@ -67,11 +67,19 @@ class DemoApiService extends ClaudeApiService {
           description: '첫 문장에 핵심 답을 말하고 근거를 이어 붙이면 면접관이 따라오기 쉬워요.',
           evidenceMetric: '답변 구조',
         ),
-        ImprovementPoint(
-          title: '화면 응시 유지',
-          description: '답변 도중 시선이 아래로 내려가는 구간이 있었어요. 카메라 렌즈를 면접관의 눈이라고 생각해 보세요.',
-          evidenceMetric: '시선 분산 ${gazeMetrics.distractionCount}회',
-        ),
+        // 시선을 측정하지 못했으면 시선을 지적하지 않고 측정 환경을 안내한다 (실제 AI 프롬프트와 같은 규칙)
+        if (gazeMetrics.quality == GazeQuality.unavailable)
+          const ImprovementPoint(
+            title: '시선 측정 환경 점검',
+            description: '얼굴이 잘 잡히지 않아 이번에는 시선을 측정하지 못했어요. 밝은 곳에서 카메라를 눈높이 정면에 두고 다시 연습해 보세요.',
+            evidenceMetric: '얼굴 감지율 낮음',
+          )
+        else
+          ImprovementPoint(
+            title: '화면 응시 유지',
+            description: '답변 도중 시선이 아래로 내려가는 구간이 있었어요. 카메라 렌즈를 면접관의 눈이라고 생각해 보세요.',
+            evidenceMetric: '시선 분산 ${gazeMetrics.distractionCount}회',
+          ),
       ],
       summaries: [
         for (final qa in qaList)
