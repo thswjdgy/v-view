@@ -240,7 +240,7 @@ class _HeroSection extends StatelessWidget {
     final typeName = report.interviewType.label;
     final m = report.totalDurationSeconds ~/ 60;
     final s = report.totalDurationSeconds % 60;
-    final duration = m > 0 ? '$m분 $s초' : '$s초';
+    final duration = m == 0 ? '$s초' : s == 0 ? '$m분' : '$m분 $s초';
 
     return Column(
       children: [
@@ -808,7 +808,8 @@ class _QaItemState extends State<_QaItem> {
     final timeLabel = secs <= 0
         ? null
         : secs >= 60
-            ? '${secs ~/ 60}분 ${secs % 60}초'
+            // 칩 폭이 좁아 1분 이상은 시계 형식으로 짧게 (예: 1:05)
+            ? '${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}'
             : '$secs초';
 
     return VViewCard(

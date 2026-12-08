@@ -23,6 +23,34 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   int _navIndex = _tabHome;
 
+  /// 탭마다 스크롤 위치 — 탭을 바꾸거나 연습을 마치고 돌아오면 맨 위부터 보여 준다
+  final _scrollControllers = List.generate(3, (_) => ScrollController());
+
+  @override
+  void dispose() {
+    for (final c in _scrollControllers) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _scrollToTop({bool animate = false}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = _scrollControllers[_stackIndex];
+      if (!mounted || !c.hasClients) return;
+      animate
+          ? c.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic)
+          : c.jumpTo(0);
+    });
+  }
+
+  void _showTab(int index) {
+    // 지금 탭을 다시 누르면 부드럽게, 다른 탭으로 바꾸면 바로 맨 위로
+    final same = index == _navIndex;
+    setState(() => _navIndex = index);
+    _scrollToTop(animate: same);
+  }
+
   static const _items = [
     VViewNavItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: '홈'),
     VViewNavItem(icon: Icons.mic_none_rounded, activeIcon: Icons.mic_rounded, label: '연습'),
@@ -30,14 +58,15 @@ class _MainShellState extends ConsumerState<MainShell> {
     VViewNavItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: '마이'),
   ];
 
-  void _startPractice() => startNewSession(context);
+  // 연습을 마치고(또는 그만두고) 돌아오면 지금 탭을 맨 위부터 보여 준다
+  void _startPractice() => startNewSession(context).then((_) => _scrollToTop());
 
   void _onNavTap(int index) {
     if (index == _tabPractice) {
       _startPractice();
       return;
     }
-    setState(() => _navIndex = index);
+    _showTab(index);
   }
 
   int get _stackIndex => switch (_navIndex) {
@@ -45,6 +74,13 @@ class _MainShellState extends ConsumerState<MainShell> {
         _tabProfile => 2,
         _ => 0,
       };
+
+  /// 탭 화면의 세로 스크롤이 이 컨트롤러를 쓰게 한다 (웹·데스크톱에서도)
+  Widget _tabScroll(int i, Widget child) => PrimaryScrollController(
+        controller: _scrollControllers[i],
+        automaticallyInheritForPlatforms: TargetPlatform.values.toSet(),
+        child: child,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -54,12 +90,12 @@ class _MainShellState extends ConsumerState<MainShell> {
         children: [
           HomeScreen(
             onStartPractice: _startPractice,
-            onViewAllHistory: () => setState(() => _navIndex = _tabHistory),
-            onOpenProfile: () => setState(() => _navIndex = _tabProfile),
+            onViewAllHistory: () => _showTab(_tabHistory),
+            onOpenProfile: () => _showTab(_tabProfile),
           ),
           const HistoryListScreen(),
           const ProfileScreen(),
-        ],
+        ].indexed.map((e) => _tabScroll(e.$1, e.$2)).toList(),
       ),
       bottomNavigationBar: VViewBottomNav(
         items: _items,

@@ -24,7 +24,8 @@ import '../../widgets/tappable.dart';
 /// 초기화는 반드시 버튼을 누른 시점에 한다. 새 화면의 initState 에서 하면
 /// 아직 사라지는 중인 이전 화면이 시선 상태를 보고 있어
 /// "Tried to modify a provider while the widget tree was building" 오류가 난다.
-void startNewSession(BuildContext context, {bool fromRoot = false}) {
+/// 반환값은 면접 준비 화면이 닫힐 때(연습을 마치고 돌아오거나 그만둘 때) 끝난다.
+Future<void> startNewSession(BuildContext context, {bool fromRoot = false}) {
   final container = ProviderScope.containerOf(context, listen: false);
   container.read(sessionInputProvider.notifier).reset();
   container.read(interviewProvider.notifier).reset();
@@ -32,7 +33,7 @@ void startNewSession(BuildContext context, {bool fromRoot = false}) {
 
   final nav = Navigator.of(context);
   if (fromRoot) nav.popUntil((r) => r.isFirst);
-  nav.push(MaterialPageRoute(builder: (_) => const SessionSetupScreen()));
+  return nav.push(MaterialPageRoute(builder: (_) => const SessionSetupScreen()));
 }
 
 class SessionSetupScreen extends ConsumerStatefulWidget {

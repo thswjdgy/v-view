@@ -15,6 +15,7 @@ import 'package:v_view/ui/home/home_screen.dart';
 import 'package:v_view/ui/profile/profile_screen.dart';
 import 'package:v_view/ui/session_setup/session_confirm_screen.dart';
 import 'package:v_view/ui/session_setup/session_setup_screen.dart';
+import 'package:v_view/ui/shell/main_shell.dart';
 
 import '../helpers/finders.dart';
 
@@ -116,6 +117,28 @@ void main() {
     await _pump(tester, const ProfileScreen());
     expect(findText('주간 목표'), findsOneWidget);
     expect(findText('시선 이탈 알림'), findsOneWidget);
+  });
+
+  testWidgets('탭을 바꾸면 그 탭은 맨 위부터 보인다', (tester) async {
+    seedHistory();
+    addTearDown(() => HistoryLocalDatasource().deleteAll());
+    await _pump(tester, const MainShell());
+
+    double homeOffset() => tester
+        .state<ScrollableState>(find.descendant(
+            of: find.byType(HomeScreen), matching: find.byType(Scrollable)).first)
+        .position
+        .pixels;
+
+    await tester.drag(find.byType(HomeScreen), const Offset(0, -400));
+    await tester.pump(const Duration(seconds: 1));
+    expect(homeOffset(), greaterThan(0));
+
+    await tester.tap(findText('기록'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(findText('홈'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(homeOffset(), 0);
   });
 
   testWidgets('세션 설정 — 비활성 버튼 안내 문구가 보인다', (tester) async {

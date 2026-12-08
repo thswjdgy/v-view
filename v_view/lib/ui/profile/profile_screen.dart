@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/stats/practice_stats.dart';
@@ -240,7 +241,10 @@ class ProfileScreen extends ConsumerWidget {
                   Divider(indent: 20, endIndent: 20),
                   _InfoTile(label: 'AI 모델', value: 'OpenAI gpt-4o-mini'),
                   Divider(indent: 20, endIndent: 20),
-                  _InfoTile(label: '시선 분석', value: 'Google ML Kit (on-device)'),
+                  _InfoTile(
+                    label: '시선 분석',
+                    value: kIsWeb ? 'MediaPipe (브라우저 안)' : 'Google ML Kit (on-device)',
+                  ),
                 ],
               ),
             ),

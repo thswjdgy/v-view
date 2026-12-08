@@ -627,31 +627,29 @@ class _FaceGuide extends ConsumerWidget {
         duration: const Duration(milliseconds: 250),
         child: Align(
           alignment: const Alignment(0, -0.1),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 190,
-                height: 250,
-                decoration: ShapeDecoration(
-                  shape: OvalBorder(
-                    side: BorderSide(color: Colors.white.withValues(alpha: 0.85), width: 3),
-                  ),
-                ),
+          // 안내 문구는 원 안에 둔다 — 원 아래에 두면 답변이 길어질 때 답변 칸에 가려진다
+          child: Container(
+            width: 190,
+            height: 250,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            alignment: Alignment.center,
+            decoration: ShapeDecoration(
+              shape: OvalBorder(
+                side: BorderSide(color: Colors.white.withValues(alpha: 0.85), width: 3),
               ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.55),
-                  borderRadius: BorderRadius.circular(100),
-                ),
-                child: Text(
-                  '얼굴이 원 안에 들어오게 맞춰 주세요',
-                  style: context.text.labelMedium?.copyWith(color: Colors.white),
-                ),
+            ),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.55),
+                borderRadius: BorderRadius.circular(16),
               ),
-            ],
+              child: Text(
+                '얼굴이 원 안에\n들어오게 맞춰 주세요',
+                textAlign: TextAlign.center,
+                style: context.text.labelMedium?.copyWith(color: Colors.white),
+              ),
+            ),
           ),
         ),
       ),
