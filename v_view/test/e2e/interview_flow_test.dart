@@ -10,6 +10,7 @@ import 'package:v_view/domain/interview/interview_question.dart';
 import 'package:v_view/domain/interview/interview_snapshot.dart';
 import 'package:v_view/domain/report/session_report.dart';
 import 'package:v_view/domain/session_setup/session_input.dart';
+import 'package:v_view/state/gaze/gaze_provider.dart';
 import 'package:v_view/state/interview/interview_provider.dart';
 import 'package:v_view/state/interview/interview_snapshot_provider.dart';
 import 'package:v_view/state/session_setup/session_setup_provider.dart';
@@ -156,6 +157,41 @@ void main() {
     final history = HistoryLocalDatasource().loadAll();
     expect(history.single.position, '백엔드 개발자');
     expect(history.single.totalQuestions, 2);
+  });
+
+  testWidgets('질문 하나 연습 → 리포트 → 다시 연습하기 가 오류 없이 이어진다', (tester) async {
+    final container = ProviderContainer(overrides: [
+      claudeApiServiceProvider.overrideWithValue(_FakeAi()),
+      sessionInputProvider.overrideWith((ref) => SessionInputNotifier(_input)),
+    ]);
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(theme: AppTheme.light, home: const QuestionListScreen()),
+    ));
+    await _settle(tester, 1500);
+
+    // Q1 만 골라 연습
+    await tester.tap(findText('연습하기').first);
+    await _settle(tester, 1500);
+    expect(find.byType(InterviewScreen), findsOneWidget);
+    await tester.pump(const Duration(seconds: 9)); // 카메라 대기 제한 시간 지나기
+
+    await tester.enterText(find.byType(TextField), '백엔드 개발자입니다.');
+    await tester.tap(findText('완료'));
+    await _settle(tester, 2000);
+    expect(find.byType(ReportScreen), findsOneWidget);
+
+    // 리포트에서 바로 다시 연습 → 새 면접 준비 화면 (시선 상태 초기화)
+    await tester.tap(findText('다시 연습하기'));
+    await _settle(tester, 1500);
+    expect(tester.takeException(), isNull);
+    expect(findText('자기소개서 입력'), findsOneWidget);
+    // 이전 세션의 입력·질문·시선 데이터는 비워진 채로 시작
+    expect(container.read(sessionInputProvider).position, isEmpty);
+    expect(container.read(interviewProvider).questions, isEmpty);
+    expect(container.read(gazeProvider).frames, isEmpty);
   });
 
   testWidgets('강제 종료 후 — 복구 카드에서 지금까지 답변으로 리포트 만들기', (tester) async {

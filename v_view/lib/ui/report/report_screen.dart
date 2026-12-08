@@ -77,11 +77,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
 
   void _goHome() => Navigator.of(context).popUntil((r) => r.isFirst);
 
-  void _practiceAgain() {
-    final nav = Navigator.of(context);
-    nav.popUntil((r) => r.isFirst);
-    nav.push(MaterialPageRoute(builder: (_) => const SessionSetupScreen()));
-  }
+  void _practiceAgain() => startNewSession(context, fromRoot: true);
 
   @override
   Widget build(BuildContext context) {

@@ -18,6 +18,23 @@ import '../../widgets/keep_all_text.dart';
 import '../../widgets/tappable.dart';
 
 /// 세션 설정 — designex/stitch_v_view_ai_interview_coach/screen.png (자기소개서 입력)
+/// 새 면접 연습을 시작한다 — 이전 입력(자소서·직무)/질문/시선 데이터를 비우고 (기록은 유지)
+/// 면접 준비 화면을 연다. [fromRoot] 면 쌓인 화면을 모두 닫고 첫 화면 위에서 연다.
+///
+/// 초기화는 반드시 버튼을 누른 시점에 한다. 새 화면의 initState 에서 하면
+/// 아직 사라지는 중인 이전 화면이 시선 상태를 보고 있어
+/// "Tried to modify a provider while the widget tree was building" 오류가 난다.
+void startNewSession(BuildContext context, {bool fromRoot = false}) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  container.read(sessionInputProvider.notifier).reset();
+  container.read(interviewProvider.notifier).reset();
+  container.read(gazeProvider.notifier).reset();
+
+  final nav = Navigator.of(context);
+  if (fromRoot) nav.popUntil((r) => r.isFirst);
+  nav.push(MaterialPageRoute(builder: (_) => const SessionSetupScreen()));
+}
+
 class SessionSetupScreen extends ConsumerStatefulWidget {
   const SessionSetupScreen({super.key});
 
@@ -29,15 +46,6 @@ class SessionSetupScreen extends ConsumerStatefulWidget {
 class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
   final _introCtrl = TextEditingController();
   final _positionCtrl = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    // 새 세션 진입 — 이전 입력(자소서·직무)/질문/시선 데이터 초기화 (기록은 유지)
-    ref.read(sessionInputProvider.notifier).reset();
-    ref.read(interviewProvider.notifier).reset();
-    ref.read(gazeProvider.notifier).reset();
-  }
 
   @override
   void dispose() {
@@ -134,7 +142,7 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
               label: input.type == InterviewType.university ? '지원 전공' : '지원 직무',
               hint: input.type == InterviewType.university
                   ? '예) 컴퓨터공학과'
-                  : '예) 백엔드 개발자, 마케팅',
+                  : '예) 간호사, 마케터, 공무원, 백엔드 개발자',
               controller: _positionCtrl,
               onChanged: notifier.setPosition,
               textInputAction: TextInputAction.next,

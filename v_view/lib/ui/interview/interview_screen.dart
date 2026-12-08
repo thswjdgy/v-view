@@ -36,6 +36,10 @@ class InterviewScreen extends ConsumerStatefulWidget {
 class _InterviewScreenState extends ConsumerState<InterviewScreen>
     with WidgetsBindingObserver {
   Timer? _timer;
+
+  /// 웹 시선 분석 주기 — 이미지 스트림이 없어 사진을 찍어 분석한다
+  Timer? _webGazeTimer;
+  static const _webGazeInterval = Duration(milliseconds: 500);
   final _answerController = TextEditingController();
   int get _defaultTimerSeconds =>
       ref.read(sessionInputProvider).timerMinutes * 60;
@@ -138,6 +142,8 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen>
 
   /// 스트리밍 중일 때만 중지 — 아니면 CameraException 이 비동기로 튄다.
   void _stopImageStream() {
+    _webGazeTimer?.cancel();
+    _webGazeTimer = null;
     final controller = _cameraController;
     if (controller == null || !controller.value.isStreamingImages) return;
     controller.stopImageStream().catchError((_) {});
@@ -145,7 +151,18 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen>
 
   void _startImageStream() {
     final controller = _cameraController;
-    if (kIsWeb || controller == null || controller.value.isStreamingImages) return;
+    if (controller == null) return;
+    if (kIsWeb) {
+      // 웹은 이미지 스트림이 없어 0.5초마다 사진을 찍어 MediaPipe 로 분석한다 (분석이 밀리면 그 회차는 건너뜀)
+      _webGazeTimer ??= Timer.periodic(_webGazeInterval, (_) {
+        if (!controller.value.isInitialized) return;
+        ref
+            .read(gazeProvider.notifier)
+            .processWebImage(() async => (await controller.takePicture()).path);
+      });
+      return;
+    }
+    if (controller.value.isStreamingImages) return;
     final camera = controller.description;
     controller.startImageStream((image) {
       final inputImage = CameraFrameConverter.convert(image: image, camera: camera);
@@ -158,6 +175,7 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen>
   @override
   void dispose() {
     _timer?.cancel();
+    _webGazeTimer?.cancel();
     _answerController.dispose();
     _cameraController?.dispose();
     _sttSub?.cancel();
@@ -992,8 +1010,8 @@ class _LiveGazePill extends ConsumerWidget {
             children: [
               Text('시선 집중도', style: context.text.labelSmall),
               Text(
-                kIsWeb
-                    ? '웹 미지원' // ML Kit 는 모바일에서만 동작
+                gaze.detectorUnavailable
+                    ? '측정 불가' // 웹에서 얼굴 감지 도구를 못 불러온 경우
                     : !hasFace && frames.isEmpty
                         ? '측정 중'
                         : '${rate.toStringAsFixed(0)}%',

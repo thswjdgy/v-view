@@ -30,12 +30,7 @@ class _MainShellState extends ConsumerState<MainShell> {
     VViewNavItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: '마이'),
   ];
 
-  void _startPractice() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const SessionSetupScreen()),
-    );
-  }
+  void _startPractice() => startNewSession(context);
 
   void _onNavTap(int index) {
     if (index == _tabPractice) {

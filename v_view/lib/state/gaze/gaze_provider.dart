@@ -16,6 +16,9 @@ class GazeState {
   /// 시선 이탈이 [GazeNotifier.alertAfter] 이상 이어지는 중 — 실시간 경고 표시용
   final bool isLongDistracted;
 
+  /// 얼굴 감지 도구를 쓸 수 없음 (웹에서 라이브러리를 못 불러온 경우 등)
+  final bool detectorUnavailable;
+
   const GazeState({
     this.isRunning = false,
     this.frames = const [],
@@ -24,6 +27,7 @@ class GazeState {
     this.faceDetected = false,
     this.distractedSince,
     this.isLongDistracted = false,
+    this.detectorUnavailable = false,
   });
 
   GazeState copyWith({
@@ -34,6 +38,7 @@ class GazeState {
     bool? faceDetected,
     DateTime? Function()? distractedSince,
     bool? isLongDistracted,
+    bool? detectorUnavailable,
   }) {
     return GazeState(
       isRunning: isRunning ?? this.isRunning,
@@ -44,6 +49,7 @@ class GazeState {
       distractedSince:
           distractedSince != null ? distractedSince() : this.distractedSince,
       isLongDistracted: isLongDistracted ?? this.isLongDistracted,
+      detectorUnavailable: detectorUnavailable ?? this.detectorUnavailable,
     );
   }
 }
@@ -102,6 +108,26 @@ class GazeNotifier extends StateNotifier<GazeState> {
     _processing = true;
     try {
       addFrame(await _analyzer.analyze(inputImage));
+    } finally {
+      _processing = false;
+    }
+  }
+
+  /// 웹: 카메라 사진 1장(blob URL)을 분석해 반영한다. 감지 도구를 못 쓰면 측정 불가로 표시하고 멈춘다.
+  Future<void> processWebImage(Future<String> Function() capture) async {
+    if (!state.isRunning || _processing || state.detectorUnavailable) return;
+    _processing = true;
+    try {
+      final String url;
+      try {
+        url = await capture();
+      } catch (_) {
+        return; // 사진 한 장 실패는 건너뛴다
+      }
+      final frame = await _analyzer.analyzeWebImage(url);
+      if (mounted) addFrame(frame);
+    } catch (_) {
+      if (mounted) state = state.copyWith(detectorUnavailable: true);
     } finally {
       _processing = false;
     }

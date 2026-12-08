@@ -328,10 +328,7 @@ class _EmptyView extends StatelessWidget {
                 expanded: false,
                 height: 48,
                 fontSize: 15,
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const SessionSetupScreen()),
-                ),
+                onPressed: () => startNewSession(context),
               ),
             ],
           ),

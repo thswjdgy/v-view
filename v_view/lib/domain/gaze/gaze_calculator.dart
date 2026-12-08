@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'gaze_frame.dart';
 import 'gaze_metrics.dart';
 
@@ -82,5 +84,25 @@ abstract final class GazeCalculator {
     }
 
     return (count, totalSeconds, maxSeconds);
+  }
+
+  /// 고개를 좌우로 돌리거나(yaw) 옆으로 기울인(roll) 각이 이 값(도) 안이면 화면을 보는 것으로 본다.
+  static const facingLimitDegrees = 15.0;
+
+  static bool isFacingCamera({required double yaw, required double roll}) =>
+      yaw.abs() < facingLimitDegrees && roll.abs() < facingLimitDegrees;
+
+  /// 두 눈 바깥 꼬리의 3차원 좌표 [x1, y1, z1, x2, y2, z2] 로 얼굴 방향(도)을 구한다 (웹 MediaPipe 용).
+  /// 정면이면 두 점이 같은 깊이(z)에 수평으로 놓이고, 고개를 돌리면 한쪽이 앞으로 나오고(yaw),
+  /// 기울이면 높이(y)가 달라진다(roll). 좌우 반전된 이미지여도 크기는 같다.
+  static ({double yaw, double roll}) poseFromEyeCorners(List<double> p) {
+    final dx = (p[3] - p[0]).abs();
+    final dy = p[4] - p[1];
+    final dz = p[5] - p[2];
+    const toDeg = 180 / math.pi;
+    return (
+      yaw: math.atan2(dz, math.sqrt(dx * dx + dy * dy)) * toDeg,
+      roll: math.atan2(dy, dx) * toDeg,
+    );
   }
 }

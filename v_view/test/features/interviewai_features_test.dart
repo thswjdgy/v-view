@@ -97,6 +97,32 @@ void main() {
       expect(JobCatalog.suggest('  ', university: false), isEmpty);
       expect(JobCatalog.suggest('간호사', university: false), isEmpty);
     });
+
+    test('개발자 외 여러 직군을 찾는다', () {
+      List<String> job(String q) => JobCatalog.suggest(q, university: false);
+      expect(job('간호'), contains('간호조무사'));
+      expect(job('소방'), contains('소방공무원'));
+      expect(job('요리'), containsAll(['요리사(셰프)', '제과제빵사']));
+      expect(job('요리'), isNot(contains('호텔리어'))); // 관련 없는 직군은 끼지 않는다
+      expect(job('은행'), contains('은행원'));
+      expect(JobCatalog.jobs.length, greaterThan(300));
+      expect(JobCatalog.jobs.toSet().length, JobCatalog.jobs.length); // 중복 없음
+    });
+
+    test('직무 이름에 없는 말도 직군 검색어로 찾는다', () {
+      List<String> job(String q) => JobCatalog.suggest(q, university: false);
+      expect(job('선생님'), contains('초등교사'));
+      expect(job('디자인'), contains('UX 디자이너'));
+      expect(job('마케팅'), contains('마케터'));
+      expect(job('병원'), contains('의사'));
+      expect(job('디자'), isNotEmpty); // 검색어 앞부분만 쳐도
+    });
+
+    test('띄어쓰기·대소문자는 무시한다', () {
+      expect(JobCatalog.suggest('백엔드개발', university: false), contains('백엔드 개발자'));
+      expect(JobCatalog.suggest('ux', university: false), contains('UX 디자이너'));
+      expect(JobCatalog.suggest('백엔드개발자', university: false), isEmpty); // 사실상 일치
+    });
   });
 
   group('질문별 AI 평가 파싱', () {
