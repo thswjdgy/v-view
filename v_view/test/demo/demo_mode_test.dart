@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:v_view/data/local/history/history_local_datasource.dart';
-import 'package:v_view/data/local/report/report_local_datasource.dart';
 import 'package:v_view/demo/demo_api_service.dart';
 import 'package:v_view/demo/demo_mode.dart';
 import 'package:v_view/domain/gaze/gaze_metrics.dart';
@@ -22,14 +21,10 @@ void main() {
     expect(kDemoMode, isFalse);
   });
 
-  test('예시 기록은 비어 있을 때만 4개 넣고, 리포트에 질문별 평가가 있다', () {
-    seedDemoData();
-    seedDemoData(); // 두 번 불러도 늘지 않는다
-    final items = HistoryLocalDatasource().loadAll();
-    expect(items.length, 4);
-    final report = ReportLocalDatasource().load(items.first.id)!;
-    expect(report.qaList.first.evaluation, isNotNull);
+  test('내 PC 실행은 온보딩 없이 로그인 화면부터, 예시 기록은 넣지 않는다', () {
+    prepareLocalRun();
     expect(Hive.box('settings').get('onboarding_seen'), isTrue);
+    expect(HistoryLocalDatasource().loadAll(), isEmpty);
   });
 
   test('예시 AI — 입력을 반영한 질문 수·꼬리 질문·평가', () async {

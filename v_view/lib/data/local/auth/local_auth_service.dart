@@ -13,12 +13,6 @@ import '../hive_service.dart';
 class LocalAuthService implements AuthService {
   static const _keySession = 'local_session_uid';
 
-  /// 체험 계정 — 예시 연습 기록이 들어 있다 (로그인 화면에서 한 번에 들어갈 수 있다)
-  static const sampleUid = 'local_sample';
-  static const sampleEmail = 'demo@v-view.app';
-  static const samplePassword = 'vview1234';
-  static const sampleName = '체험 사용자';
-
   final _changes = StreamController<UserModel?>.broadcast();
 
   @override
@@ -58,8 +52,7 @@ class LocalAuthService implements AuthService {
     return List.generate(bytes, (_) => r.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
   }
 
-  static Map<String, Object> _newAccount(String uid, String email, String password, String name,
-      [DateTime? createdAt]) {
+  static Map<String, Object> _newAccount(String uid, String email, String password, String name) {
     final salt = _randomHex(16);
     return {
       'uid': uid,
@@ -67,21 +60,8 @@ class LocalAuthService implements AuthService {
       'name': name.trim(),
       'salt': salt,
       'hash': _hash(salt, password),
-      'createdAt': (createdAt ?? DateTime.now()).millisecondsSinceEpoch,
+      'createdAt': DateTime.now().millisecondsSinceEpoch,
     };
-  }
-
-  /// 체험 계정이 없으면 만든다. uid 를 돌려준다.
-  static String ensureSampleAccount() {
-    final id = _id(sampleEmail);
-    if (!HiveService.accountsBox.containsKey(id)) {
-      HiveService.accountsBox.put(
-        id,
-        _newAccount(sampleUid, sampleEmail, samplePassword, sampleName,
-            DateTime.now().subtract(const Duration(days: 4))),
-      );
-    }
-    return sampleUid;
   }
 
   void _setSession(String? uid) {
@@ -126,7 +106,7 @@ class LocalAuthService implements AuthService {
 
   @override
   Future<void> sendPasswordReset(String email) async {
-    throw Exception('이 PC 계정은 메일로 비밀번호를 찾을 수 없어요. 새로 가입하거나 체험 계정을 써 주세요.');
+    throw Exception('메일로 비밀번호를 찾을 수 없는 계정이에요. 새로 가입해 주세요.');
   }
 
   @override

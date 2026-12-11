@@ -35,7 +35,7 @@ if errorlevel 1 (
 
 if "%MODE%"=="2" goto real
 
-echo 로컬 모드로 실행합니다. 로그인 화면에서 회원가입하거나 [체험 계정으로 둘러보기]를 누르세요.
+echo 로컬 모드로 실행합니다. 처음이면 로그인 화면에서 회원가입부터 하세요.
 echo 처음에는 브라우저가 뜨기까지 1~2분 걸려요.
 echo 끝내려면 이 창에서 q 를 누르세요.
 call flutter run -d chrome --dart-define=VVIEW_DEMO=true

@@ -133,7 +133,6 @@ void main() {
     await tester.scrollUntilVisible(findText('가입일'), 200);
     expect(findText('아이디 (이메일)'), findsOneWidget);
     expect(findText('2026.12.01'), findsOneWidget);
-    expect(findText('이메일 계정'), findsOneWidget);
     await tester.scrollUntilVisible(findText('회원 탈퇴'), 300);
     expect(findText('회원 탈퇴'), findsOneWidget);
 

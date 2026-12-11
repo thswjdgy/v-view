@@ -20,6 +20,6 @@ if [ "${1:-demo}" = "real" ]; then
   echo "실제 모드로 실행합니다 (처음에는 1~2분 걸려요, 끝내려면 q)."
   flutter run -d chrome --dart-define-from-file=.env
 else
-  echo "로컬 모드로 실행합니다 — 로그인 화면에서 회원가입하거나 체험 계정으로 들어가세요 (처음에는 1~2분 걸려요, 끝내려면 q)."
+  echo "로컬 모드로 실행합니다 — 처음이면 로그인 화면에서 회원가입부터 하세요 (처음에는 1~2분 걸려요, 끝내려면 q)."
   flutter run -d chrome --dart-define=VVIEW_DEMO=true
 fi

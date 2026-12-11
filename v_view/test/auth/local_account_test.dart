@@ -89,14 +89,6 @@ void main() {
       expect(() => auth.signInWithEmail('me@example.com', 'secret1'), throwsException);
     });
 
-    test('체험 계정은 한 번만 만들어지고 정해진 비밀번호로 들어갈 수 있다', () async {
-      expect(LocalAuthService.ensureSampleAccount(), LocalAuthService.sampleUid);
-      expect(LocalAuthService.ensureSampleAccount(), LocalAuthService.sampleUid);
-      final user = await LocalAuthService()
-          .signInWithEmail(LocalAuthService.sampleEmail, LocalAuthService.samplePassword);
-      expect(user.uid, LocalAuthService.sampleUid);
-      await LocalAuthService().signOut();
-    });
   });
 
   group('계정별 기록', () {

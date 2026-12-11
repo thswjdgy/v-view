@@ -129,12 +129,6 @@ class ProfileScreen extends ConsumerWidget {
                     _AccountRow(label: '아이디 (이메일)', value: user.email),
                     const Divider(indent: 20, endIndent: 20),
                     _AccountRow(label: '가입일', value: DateFormat('yyyy.MM.dd').format(user.createdAt)),
-                    const Divider(indent: 20, endIndent: 20),
-                    _AccountRow(
-                      label: '계정 종류',
-                      value: kDemoMode ? '이 PC 계정' : '이메일 계정',
-                      note: kDemoMode ? '가입 정보와 기록은 이 PC 브라우저에만 저장돼요.' : null,
-                    ),
                   ],
                 ),
               ),
@@ -256,9 +250,8 @@ class ProfileScreen extends ConsumerWidget {
                   _Bullet('카메라 영상은 기기에서 실시간 시선 분석 후 즉시 폐기됩니다.'),
                   _Bullet('원본 영상·오디오·업로드 파일은 저장되지 않습니다.'),
                   _Bullet('저장 항목: 입력 텍스트, 시선 지표, 리포트 (기기 로컬만)'),
-                  _Bullet(kDemoMode
-                      ? '로컬 모드에서는 AI 대신 예시 응답을 써서 입력 내용이 외부로 전송되지 않습니다.'
-                      : 'AI 질문/피드백 생성 시 입력 텍스트만 OpenAI API로 전송됩니다.'),
+                  if (!kDemoMode)
+                    _Bullet('AI 질문/피드백 생성 시 입력 텍스트만 OpenAI API로 전송됩니다.'),
                 ],
               ),
             ),
@@ -273,11 +266,10 @@ class ProfileScreen extends ConsumerWidget {
                 children: const [
                   _InfoTile(label: '버전', value: kAppVersion),
                   Divider(indent: 20, endIndent: 20),
-                  _InfoTile(
-                    label: 'AI 모델',
-                    value: kDemoMode ? '예시 응답 (로컬 모드)' : 'OpenAI gpt-4o-mini',
-                  ),
-                  Divider(indent: 20, endIndent: 20),
+                  if (!kDemoMode) ...[
+                    _InfoTile(label: 'AI 모델', value: 'OpenAI gpt-4o-mini'),
+                    Divider(indent: 20, endIndent: 20),
+                  ],
                   _InfoTile(
                     label: '시선 분석',
                     value: kIsWeb ? 'MediaPipe (브라우저 안)' : 'Google ML Kit (on-device)',
@@ -287,16 +279,6 @@ class ProfileScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 28),
 
-            if (kDemoMode) ...[
-              VViewBanner(
-                icon: Icons.computer_rounded,
-                child: KeepAllText(
-                  '로컬 모드로 실행 중이에요. 계정과 기록은 이 PC 브라우저에만 저장되고, AI 대신 예시 응답을 보여드려요.',
-                  style: context.text.bodySmall?.copyWith(color: AppColors.onSurface),
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
             VViewButton(
               label: '로그아웃',
               leadingIcon: Icons.logout_rounded,
@@ -506,35 +488,25 @@ class _Bullet extends StatelessWidget {
 class _AccountRow extends StatelessWidget {
   final String label;
   final String value;
-  final String? note;
   final VoidCallback? onEdit;
-  const _AccountRow({required this.label, required this.value, this.note, this.onEdit});
+  const _AccountRow({required this.label, required this.value, this.onEdit});
 
   @override
   Widget build(BuildContext context) {
     final row = Padding(
       padding: EdgeInsets.fromLTRB(20, 14, onEdit == null ? 20 : 14, 14),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label,
-                  style: context.text.bodyMedium?.copyWith(color: AppColors.onSurfaceVariant)),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Text(value, textAlign: TextAlign.end, style: context.text.titleSmall),
-              ),
-              if (onEdit != null) ...[
-                const SizedBox(width: 6),
-                const Icon(Icons.edit_outlined, size: 18, color: AppColors.primary),
-              ],
-            ],
+          Text(label,
+              style: context.text.bodyMedium?.copyWith(color: AppColors.onSurfaceVariant)),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(value, textAlign: TextAlign.end, style: context.text.titleSmall),
           ),
-          if (note != null) ...[
-            const SizedBox(height: 6),
-            KeepAllText(note!, style: context.text.bodySmall),
+          if (onEdit != null) ...[
+            const SizedBox(width: 6),
+            const Icon(Icons.edit_outlined, size: 18, color: AppColors.primary),
           ],
         ],
       ),
