@@ -1,0 +1,26 @@
+# 푸시·PR 마다 정적 분석과 테스트를 돌린다. API 키가 없어도 테스트는 모두 통과해야 한다.
+name: Flutter CI
+
+on:
+  push:
+    branches: [main, "week*"]
+  pull_request:
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v_view
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.41.4
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test

@@ -12,18 +12,23 @@ class SpeechService {
   Stream<String> get textStream => _textCtrl.stream;
   bool get isListening => _isListening;
 
+  /// 음성 인식 준비. 기기가 지원하지 않거나 권한이 없으면 false (예외를 밖으로 던지지 않는다).
   Future<bool> initialize() async {
-    _available = await _stt.initialize(
-      onError: (_) {
-        _isListening = false;
-      },
-      onStatus: (status) {
-        // 인식이 자동 종료되면 사용자가 멈추지 않은 경우 재시작
-        if (status == SpeechToText.doneStatus && _isListening) {
-          _listen();
-        }
-      },
-    );
+    try {
+      _available = await _stt.initialize(
+        onError: (_) {
+          _isListening = false;
+        },
+        onStatus: (status) {
+          // 인식이 자동 종료되면 사용자가 멈추지 않은 경우 재시작
+          if (status == SpeechToText.doneStatus && _isListening) {
+            _listen();
+          }
+        },
+      );
+    } catch (_) {
+      _available = false;
+    }
     return _available;
   }
 
@@ -34,6 +39,15 @@ class SpeechService {
     _textCtrl.add('');
     _listen();
   }
+
+  static final _listenOptions = SpeechListenOptions(
+    localeId: 'ko_KR',
+    listenFor: const Duration(seconds: 120),
+    pauseFor: const Duration(seconds: 3),
+    listenMode: ListenMode.dictation,
+    partialResults: true,
+    cancelOnError: false,
+  );
 
   // 내부 listen 루프 — onDone 재시작 시에도 재사용
   void _listen() {
@@ -54,12 +68,7 @@ class SpeechService {
           _textCtrl.add(preview);
         }
       },
-      localeId: 'ko_KR',
-      listenFor: const Duration(seconds: 120),
-      pauseFor: const Duration(seconds: 3),
-      partialResults: true,
-      cancelOnError: false,
-      listenMode: ListenMode.dictation,
+      listenOptions: _listenOptions,
     );
   }
 

@@ -1,7 +1,7 @@
 name: v_view
 description: "AI 기반 가상 면접 코칭 앱 v-view"
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.10.8
@@ -20,7 +20,6 @@ dependencies:
   dio: ^5.8.0+1
 
   # Environment
-  flutter_dotenv: ^5.2.1
 
   # Camera & ML
   camera: ^0.12.0
@@ -49,6 +48,13 @@ dependencies:
   google_fonts: ^6.2.1
   animate_do: ^3.3.4
   lottie: ^3.1.3
+  file_picker: ^13.4.0
+  syncfusion_flutter_pdf: ^35.1.43
+  archive: ^4.7.1
+  xml: ^7.0.1
+  flutter_tts: ^4.2.5
+  web: ^1.1.1
+  crypto: ^3.0.8
 
 dev_dependencies:
   flutter_test:
@@ -56,8 +62,22 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
-  assets:
-    - .env
+
+# 앱 아이콘 (V-Bot) — 원본을 바꾸면 `dart run flutter_launcher_icons` 로 다시 생성
+flutter_launcher_icons:
+  image_path: "assets/icon/app_icon.png"
+  android: true
+  adaptive_icon_background: "#E6FBF6"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+  min_sdk_android: 24
+  ios: true
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: "assets/icon/app_icon.png"
+    background_color: "#FAF8FF"
+    theme_color: "#00C9A7"

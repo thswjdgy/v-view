@@ -1,0 +1,29 @@
+{
+  // v-view 실행 설정 — VS Code "실행 및 디버그"에서 고른다.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "v-view (OpenAI 키 사용)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "v_view",
+      "program": "lib/main.dart",
+      "args": ["--dart-define-from-file=.env"]
+    },
+    {
+      "name": "v-view 데모 모드 (키·로그인 없이)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "v_view",
+      "program": "lib/main.dart",
+      "args": ["--dart-define=VVIEW_DEMO=true"]
+    },
+    {
+      "name": "v-view (키 없이 — 기본 질문만)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "v_view",
+      "program": "lib/main.dart"
+    }
+  ]
+}

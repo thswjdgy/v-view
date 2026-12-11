@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../theme/app_theme.dart';
 import '../../domain/session_setup/session_input.dart';
 import '../../state/session_setup/session_setup_provider.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/v_bot_mascot.dart';
+import '../../widgets/v_view_button.dart';
+import '../../widgets/v_view_card.dart';
 import '../questions/question_list_screen.dart';
+import '../../widgets/keep_all_text.dart';
 
 class SessionConfirmScreen extends ConsumerWidget {
   const SessionConfirmScreen({super.key});
@@ -11,132 +15,96 @@ class SessionConfirmScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final input = ref.watch(sessionInputProvider);
-    final typeName = switch (input.type) {
-      InterviewType.job => '직무면접',
-      InterviewType.personality => '인성면접',
-      InterviewType.university => '대학입시면접',
-    };
+    final typeName = input.type.label;
+    final isUniv = input.type == InterviewType.university;
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: AppBar(
-        backgroundColor: AppColors.surfaceContainerLowest,
-        elevation: 0,
-        title: const Text('면접 시작 전 확인'),
-      ),
+      appBar: AppBar(title: const Text('면접 시작 전 확인')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        padding: AppSpacing.pageAboveBar,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _SectionCard(
-              title: '세션 정보',
+            Row(
               children: [
-                _InfoRow(label: '면접 유형', value: typeName),
-                _InfoRow(label: '직종 / 전공', value: input.position),
-                _InfoRow(label: '회사 / 학교', value: input.company),
-                _InfoRow(
-                  label: '자기소개서',
-                  value: input.selfIntroduction.length > 60
-                      ? '${input.selfIntroduction.substring(0, 60)}...'
-                      : input.selfIntroduction,
+                const VBotMascot(size: 64, mood: VBotMood.attentive),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    '입력하신 내용으로\n질문을 준비할게요!',
+                    style: context.text.headlineMedium,
+                  ),
                 ),
-                _InfoRow(
-                    label: '질문 수', value: '${input.questionCount}개'),
-                _InfoRow(
-                    label: '질문당 시간', value: '${input.timerMinutes}분'),
               ],
+            ),
+            const SizedBox(height: 20),
+            VViewCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SectionHeader(title: '세션 정보', icon: Icons.assignment_outlined),
+                  const SizedBox(height: 12),
+                  _InfoRow(label: '면접 유형', value: typeName),
+                  _InfoRow(label: isUniv ? '지원 전공' : '지원 직무', value: input.position),
+                  _InfoRow(label: isUniv ? '지원 학교' : '지원 회사', value: input.company),
+                  _InfoRow(
+                    label: '자기소개서',
+                    value: input.selfIntroduction.length > 80
+                        ? '${input.selfIntroduction.substring(0, 80)}…'
+                        : input.selfIntroduction,
+                  ),
+                  _InfoRow(label: '면접관', value: '${input.style.label} (${input.style.desc})'),
+                  _InfoRow(label: '질문 수', value: '${input.questionCount}개'),
+                  _InfoRow(label: '답변 시간', value: '질문당 ${input.timerMinutes}분'),
+                ],
+              ),
             ),
             const SizedBox(height: 16),
-            _SectionCard(
-              title: '개인정보 처리 안내',
-              titleColor: const Color(0xFFFF9600),
-              titleIcon: Icons.shield_outlined,
-              children: const [
-                _BulletRow(
-                    text: '카메라 영상은 기기에서 실시간 시선 분석 후 즉시 폐기됩니다.'),
-                _BulletRow(text: '원본 영상·오디오는 저장되지 않습니다.'),
-                _BulletRow(
-                    text: '저장 항목: 입력 텍스트, 시선 지표, 리포트 (기기 로컬만)'),
-                _BulletRow(
-                    text: '저장된 데이터는 설정에서 언제든 삭제할 수 있습니다.'),
-              ],
+            VViewCard(
+              color: AppColors.surfaceContainerLow,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.shield_outlined, size: 20, color: AppColors.warning),
+                      const SizedBox(width: 6),
+                      Text('개인정보 처리 안내', style: context.text.titleLarge),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  const _BulletRow(text: '카메라 영상은 기기에서 실시간 시선 분석 후 즉시 폐기됩니다.'),
+                  const _BulletRow(text: '원본 영상·오디오·업로드 파일은 저장되지 않습니다.'),
+                  const _BulletRow(text: '저장 항목: 입력 텍스트, 시선 지표, 리포트 (기기 로컬만)'),
+                  const _BulletRow(text: '저장된 기록은 마이 탭에서 언제든 삭제할 수 있습니다.'),
+                ],
+              ),
             ),
-            const SizedBox(height: 32),
-            _DuoButton(
-              label: '면접 시작',
-              icon: Icons.play_arrow_rounded,
-              filled: true,
+          ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: AppSpacing.bottomBar,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            VViewButton(
+              label: 'AI 질문 생성하고 시작하기',
+              leadingIcon: Icons.auto_awesome_rounded,
               onPressed: () => Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(builder: (_) => const QuestionListScreen()),
               ),
             ),
-            const SizedBox(height: 12),
-            _DuoButton(
+            const SizedBox(height: 10),
+            VViewButton(
               label: '돌아가서 수정',
-              filled: false,
+              variant: VViewButtonVariant.outline,
               onPressed: () => Navigator.pop(context),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _SectionCard extends StatelessWidget {
-  final String title;
-  final Color? titleColor;
-  final IconData? titleIcon;
-  final List<Widget> children;
-
-  const _SectionCard({
-    required this.title,
-    required this.children,
-    this.titleColor,
-    this.titleIcon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.outlineVariant, width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.cardShadow,
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              if (titleIcon != null) ...[
-                Icon(titleIcon,
-                    size: 18, color: titleColor ?? AppColors.onSurface),
-                const SizedBox(width: 6),
-              ],
-              Text(
-                title,
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16,
-                  color: titleColor ?? AppColors.onSurface,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          ...children,
-        ],
       ),
     );
   }
@@ -150,22 +118,19 @@ class _InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
             width: 88,
             child: Text(label,
-                style: TextStyle(
+                style: context.text.bodyMedium?.copyWith(
                     color: AppColors.onSurfaceVariant,
-                    fontSize: 14,
                     fontWeight: FontWeight.w600)),
           ),
           Expanded(
-            child: Text(value,
-                style:
-                    TextStyle(fontSize: 14, color: AppColors.onSurface)),
+            child: KeepAllText(value, style: context.text.bodyMedium),
           ),
         ],
       ),
@@ -184,85 +149,13 @@ class _BulletRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('• ',
-              style: TextStyle(
-                  color: Color(0xFFFF9600), fontWeight: FontWeight.bold)),
-          Expanded(
-              child: Text(text,
-                  style: TextStyle(
-                      fontSize: 14, color: AppColors.onSurface))),
+          const Padding(
+            padding: EdgeInsets.only(top: 6),
+            child: Icon(Icons.circle, size: 6, color: AppColors.warning),
+          ),
+          const SizedBox(width: 10),
+          Expanded(child: KeepAllText(text, style: context.text.bodyMedium)),
         ],
-      ),
-    );
-  }
-}
-
-class _DuoButton extends StatefulWidget {
-  final String label;
-  final IconData? icon;
-  final VoidCallback onPressed;
-  final bool filled;
-
-  const _DuoButton({
-    required this.label,
-    required this.onPressed,
-    this.icon,
-    this.filled = true,
-  });
-
-  @override
-  State<_DuoButton> createState() => _DuoButtonState();
-}
-
-class _DuoButtonState extends State<_DuoButton> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = widget.filled
-        ? AppColors.primaryContainer
-        : AppColors.surfaceContainerLowest;
-    final fg = widget.filled
-        ? AppColors.onPrimaryContainer
-        : AppColors.primary;
-    final BoxBorder? border = widget.filled
-        ? (_pressed
-            ? null
-            : Border(
-                bottom: BorderSide(
-                    color: AppColors.primaryShadow, width: 4)))
-        : Border.all(color: AppColors.primaryContainer, width: 2);
-
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) => setState(() => _pressed = false),
-      onTapCancel: () => setState(() => _pressed = false),
-      onTap: widget.onPressed,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 80),
-        width: double.infinity,
-        margin: EdgeInsets.only(top: widget.filled && _pressed ? 4 : 0),
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(16),
-          border: border,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (widget.icon != null) ...[
-              Icon(widget.icon, color: fg, size: 22),
-              const SizedBox(width: 8),
-            ],
-            Text(
-              widget.label,
-              style: TextStyle(
-                  color: fg, fontSize: 18, fontWeight: FontWeight.w800),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -8,6 +8,34 @@ import 'package:google_fonts/google_fonts.dart';
 // on-background: #131B30 (다크 네이비 텍스트)
 // background: #FAF8FF
 
+// ── 간격 ────────────────────────────────────────────────────────────────────
+// 4의 배수 7단계만 쓴다. 화면 바깥 여백·하단 버튼 영역은 아래 상수를 그대로 쓴다.
+//   xs 4  · 아이콘과 글자 사이
+//   sm 8  · 칩 사이, 라벨과 입력칸 사이
+//   md 12 · 같은 묶음 안 카드·항목 사이
+//   lg 16 · 카드 사이, 화면 위쪽 여백
+//   xl 20 · 화면 좌우 여백, 카드 안쪽 여백
+//   xxl 24 · 섹션(제목이 있는 묶음) 사이
+//   xxxl 32 · 화면 맨 아래 여백
+abstract final class AppSpacing {
+  static const xs = 4.0;
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
+  static const xl = 20.0;
+  static const xxl = 24.0;
+  static const xxxl = 32.0;
+
+  /// 스크롤되는 화면 본문 바깥 여백
+  static const page = EdgeInsets.fromLTRB(xl, lg, xl, xxxl);
+
+  /// 아래에 고정 버튼이 따로 있는 화면 본문 (버튼 영역이 아래 여백을 맡는다)
+  static const pageAboveBar = EdgeInsets.fromLTRB(xl, lg, xl, xl);
+
+  /// 화면 아래 고정 버튼 영역 (SafeArea.minimum)
+  static const bottomBar = EdgeInsets.fromLTRB(xl, md, xl, lg);
+}
+
 abstract final class AppColors {
   // Primary — 민트-틸
   static const primary            = Color(0xFF006B58);
@@ -67,6 +95,9 @@ abstract final class AppColors {
   static const onInverseSurface = Color(0xFFEEF0FF);
   static const surfaceTint      = Color(0xFF006B58);
 
+  // 경고/보통 등급 (주황) — 리포트 지표, 참고용 배너
+  static const warning = Color(0xFFFF9600);
+
   // 버튼 3D-그림자 (하단 4px press 효과에 사용)
   static const primaryShadow   = Color(0xFF00967C); // primaryContainer 보다 20% 어둡게
   static const secondaryShadow = Color(0xFFD44F54);
@@ -76,41 +107,60 @@ abstract final class AppColors {
 }
 
 // ── 타이포그래피 ───────────────────────────────────────────────────────────
-// Heading : Plus Jakarta Sans (700/800)
+// Heading : Plus Jakarta Sans (700/800) — 한글은 시스템 고딕으로 대체 렌더링
 // Body    : Be Vietnam Pro  (400/500)
-// Source  : designex/code.html fontSize config
+//
+// 화면에서는 fontSize 를 직접 쓰지 말고 아래 역할을 골라 쓴다 (context.text.xxx).
+// 크기는 11·12·13·14·15·16·18·20·24·28·36·44 열두 가지만 쓴다 (한글 모바일 UI 기준).
+//
+//   displayLarge   44  리포트 총점 같은 핵심 숫자
+//   displayMedium  36  로그인 워드마크, 큰 통계 숫자
+//   displaySmall   28  페이지 대표 제목
+//   headlineLarge  24  인사말·히어로 문구, 앱바 워드마크
+//   headlineMedium 20  화면 소제목, 면접 질문 본문, 통계 값
+//   headlineSmall  18  섹션 제목, 빈 상태 제목
+//   titleLarge     16  카드 제목, 폼 라벨, 세그먼트 버튼
+//   titleMedium    15  리스트 항목 제목, 강조 문구
+//   titleSmall     14  작은 소제목, 지표 값
+//   bodyLarge      16  입력 텍스트, 긴 설명
+//   bodyMedium     14  기본 본문
+//   bodySmall      13  보조 설명 (기본 색: onSurfaceVariant)
+//   labelLarge     14  텍스트 버튼
+//   labelMedium    12  칩, 굵은 캡션
+//   labelSmall     11  하단 탭 라벨, 차트 축, 아주 작은 캡션
 
 TextTheme buildAppTextTheme() {
   final j = GoogleFonts.plusJakartaSans;
   final v = GoogleFonts.beVietnamPro;
   const c = AppColors.onSurface;
+  const muted = AppColors.onSurfaceVariant;
 
   return TextTheme(
-    // display — Plus Jakarta Sans 800, letterSpacing -2%
-    displayLarge:  j(fontSize: 40, fontWeight: FontWeight.w800, height: 1.30, letterSpacing: -0.80, color: c),
-    displayMedium: j(fontSize: 32, fontWeight: FontWeight.w800, height: 1.25, letterSpacing: -0.64, color: c),
-    displaySmall:  j(fontSize: 28, fontWeight: FontWeight.w800, height: 1.28, letterSpacing: -0.28, color: c),
+    displayLarge:  j(fontSize: 44, fontWeight: FontWeight.w800, height: 1.10, letterSpacing: -1.0, color: c),
+    displayMedium: j(fontSize: 36, fontWeight: FontWeight.w800, height: 1.15, letterSpacing: -0.8, color: c),
+    displaySmall:  j(fontSize: 28, fontWeight: FontWeight.w800, height: 1.25, letterSpacing: -0.4, color: c),
 
-    // headline — Plus Jakarta Sans 700
-    headlineLarge:  j(fontSize: 24, fontWeight: FontWeight.w700, height: 1.33, color: c),
-    headlineMedium: j(fontSize: 20, fontWeight: FontWeight.w700, height: 1.40, color: c),
-    headlineSmall:  j(fontSize: 18, fontWeight: FontWeight.w700, height: 1.44, color: c),
+    headlineLarge:  j(fontSize: 24, fontWeight: FontWeight.w800, height: 1.35, letterSpacing: -0.3, color: c),
+    headlineMedium: j(fontSize: 20, fontWeight: FontWeight.w800, height: 1.40, letterSpacing: -0.2, color: c),
+    headlineSmall:  j(fontSize: 18, fontWeight: FontWeight.w800, height: 1.40, color: c),
 
-    // title — Plus Jakarta Sans 700 (label-bold 역할)
-    titleLarge:  j(fontSize: 16, fontWeight: FontWeight.w700, height: 1.50, color: c),
-    titleMedium: j(fontSize: 14, fontWeight: FontWeight.w700, height: 1.43, color: c),
-    titleSmall:  j(fontSize: 12, fontWeight: FontWeight.w700, height: 1.33, color: c),
+    titleLarge:  j(fontSize: 16, fontWeight: FontWeight.w700, height: 1.45, color: c),
+    titleMedium: j(fontSize: 15, fontWeight: FontWeight.w700, height: 1.45, color: c),
+    titleSmall:  j(fontSize: 14, fontWeight: FontWeight.w700, height: 1.40, color: c),
 
-    // body — Be Vietnam Pro
-    bodyLarge:  v(fontSize: 18, fontWeight: FontWeight.w400, height: 1.56, color: c),
-    bodyMedium: v(fontSize: 16, fontWeight: FontWeight.w400, height: 1.50, color: c),
-    bodySmall:  v(fontSize: 14, fontWeight: FontWeight.w400, height: 1.57, color: c),
+    bodyLarge:  v(fontSize: 16, fontWeight: FontWeight.w400, height: 1.55, color: c),
+    bodyMedium: v(fontSize: 14, fontWeight: FontWeight.w400, height: 1.55, color: c),
+    bodySmall:  v(fontSize: 13, fontWeight: FontWeight.w400, height: 1.50, color: muted),
 
-    // label
-    labelLarge:  j(fontSize: 14, fontWeight: FontWeight.w700, height: 1.43, color: c),
-    labelMedium: v(fontSize: 12, fontWeight: FontWeight.w500, height: 1.33, color: c),
-    labelSmall:  v(fontSize: 10, fontWeight: FontWeight.w500, height: 1.60, color: c),
+    labelLarge:  j(fontSize: 14, fontWeight: FontWeight.w700, height: 1.30, color: c),
+    labelMedium: v(fontSize: 12, fontWeight: FontWeight.w700, height: 1.30, color: c),
+    labelSmall:  v(fontSize: 11, fontWeight: FontWeight.w600, height: 1.30, color: muted),
   );
+}
+
+/// `Theme.of(context).textTheme` 축약. 예) `context.text.bodySmall`
+extension AppTextContext on BuildContext {
+  TextTheme get text => Theme.of(this).textTheme;
 }
 
 // ── ColorScheme (Material 3 전체 역할 직접 지정) ───────────────────────────
@@ -188,7 +238,7 @@ abstract final class AppTheme {
         actionsIconTheme: const IconThemeData(color: AppColors.onSurface, size: 24),
       ),
 
-      // ElevatedButton — 민트-틸 배경, Bold 18sp, 높이 56px
+      // ElevatedButton — 민트-틸 배경, Bold 16sp (주로 다이얼로그 버튼; 큰 CTA 는 VViewButton 18sp)
       // 3D press 그림자(하단 4px border)는 VViewButton 커스텀 위젯에서 구현
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ButtonStyle(
@@ -207,7 +257,7 @@ abstract final class AppTheme {
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           ),
           textStyle: WidgetStateProperty.all(
-            GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: 0),
+            GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: 0),
           ),
         ),
       ),
@@ -231,7 +281,7 @@ abstract final class AppTheme {
             width: 2,
           )),
           textStyle: WidgetStateProperty.all(
-            GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: 0),
+            GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: 0),
           ),
         ),
       ),

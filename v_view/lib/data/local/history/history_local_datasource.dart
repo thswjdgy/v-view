@@ -27,6 +27,8 @@ class HistoryLocalDatasource {
         'company': item.company,
         'gazeRate': item.gazeRate,
         'distractionCount': item.distractionCount,
+        'totalDistractionSeconds': item.totalDistractionSeconds,
+        'gazeMeasured': item.gazeMeasured,
         'totalQuestions': item.totalQuestions,
         'totalDurationSeconds': item.totalDurationSeconds,
       };
@@ -39,6 +41,9 @@ class HistoryLocalDatasource {
         company: raw['company'] as String,
         gazeRate: (raw['gazeRate'] as num).toDouble(),
         distractionCount: raw['distractionCount'] as int,
+        totalDistractionSeconds:
+            (raw['totalDistractionSeconds'] as num?)?.toDouble() ?? 0,
+        gazeMeasured: raw['gazeMeasured'] as bool? ?? true,
         totalQuestions: raw['totalQuestions'] as int,
         totalDurationSeconds: raw['totalDurationSeconds'] as int,
       );
