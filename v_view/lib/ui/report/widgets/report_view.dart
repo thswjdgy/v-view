@@ -915,8 +915,15 @@ class _QaItemState extends State<_QaItem> {
                           color: AppColors.primary,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 12),
                       Text(
+                        '내 답변',
+                        style: context.text.labelMedium?.copyWith(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      KeepAllText(
                         answered ? qa.userAnswer : '(답변 없음)',
                         style: context.text.bodyMedium?.copyWith(
                           height: 1.6,
