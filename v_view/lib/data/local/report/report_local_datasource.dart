@@ -36,6 +36,12 @@ class ReportLocalDatasource {
                   'parentQuestionId': qa.question.parentQuestionId,
                   'userAnswer': qa.userAnswer,
                   'aiSummary': qa.aiSummary,
+                  if (qa.evaluation != null) ...{
+                    'evalScore': qa.evaluation!.score,
+                    'evalGood': qa.evaluation!.good,
+                    'evalImprove': qa.evaluation!.improve,
+                    'evalBetter': qa.evaluation!.betterAnswer,
+                  },
                   'answerDurationSeconds': qa.answerDurationSeconds,
                 })
             .toList(),
@@ -77,6 +83,14 @@ class ReportLocalDatasource {
                 ),
                 userAnswer: qa['userAnswer'] as String,
                 aiSummary: qa['aiSummary'] as String?,
+                evaluation: qa['evalScore'] is int
+                    ? AnswerEvaluation(
+                        score: qa['evalScore'] as int,
+                        good: qa['evalGood'] as String? ?? '',
+                        improve: qa['evalImprove'] as String? ?? '',
+                        betterAnswer: qa['evalBetter'] as String? ?? '',
+                      )
+                    : null,
                 answerDurationSeconds: qa['answerDurationSeconds'] as int,
               ))
           .toList(),

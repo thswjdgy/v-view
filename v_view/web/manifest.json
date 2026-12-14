@@ -1,11 +1,11 @@
 {
-    "name": "v_view",
-    "short_name": "v_view",
+    "name": "v-view AI 면접 코치",
+    "short_name": "v-view",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FAF8FF",
+    "theme_color": "#00C9A7",
+    "description": "AI 맞춤 질문과 시선 분석으로 실전처럼 연습하는 면접 코칭 앱",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

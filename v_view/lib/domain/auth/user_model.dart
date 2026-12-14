@@ -13,6 +13,13 @@ class UserModel {
     required this.createdAt,
   });
 
+  /// 화면에 부를 이름 — 이름이 비어 있으면 이메일 앞부분
+  String get displayName {
+    if (name.trim().isNotEmpty) return name.trim();
+    if (email.contains('@')) return email.split('@').first;
+    return '면접러';
+  }
+
   factory UserModel.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
     return UserModel(

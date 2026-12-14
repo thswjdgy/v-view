@@ -52,8 +52,7 @@ class InterviewTypeSelector extends StatelessWidget {
                   const SizedBox(width: 16),
                   Text(
                     label,
-                    style: TextStyle(
-                      fontSize: 16,
+                    style: context.text.titleLarge?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: isSelected
                           ? AppColors.onPrimaryContainer

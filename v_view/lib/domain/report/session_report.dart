@@ -14,6 +14,19 @@ class ImprovementPoint {
   });
 }
 
+/// AI 피드백 응답 — 개선 포인트 TOP3 + 질문별 요약·평가(Q&A 순서, 답변 없으면 null)
+class AiFeedback {
+  final List<ImprovementPoint> improvements;
+  final List<String?> summaries;
+  final List<AnswerEvaluation?> evaluations;
+
+  const AiFeedback({
+    required this.improvements,
+    this.summaries = const [],
+    this.evaluations = const [],
+  });
+}
+
 class SessionReport {
   final String id;
   final DateTime createdAt;

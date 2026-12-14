@@ -2,11 +2,62 @@
 
 > 카메라로 시선을 분석하고, OpenAI가 맞춤 질문과 피드백을 제공하는 모바일 면접 코칭 앱
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.38.9-blue)](https://flutter.dev)
+[![Flutter CI](https://github.com/thswjdgy/v-view/actions/workflows/flutter-ci.yml/badge.svg)](https://github.com/thswjdgy/v-view/actions/workflows/flutter-ci.yml)
+[![Flutter](https://img.shields.io/badge/Flutter-3.41-blue)](https://flutter.dev)
 [![Riverpod](https://img.shields.io/badge/Riverpod-2.6-purple)](https://riverpod.dev)
 [![OpenAI](https://img.shields.io/badge/OpenAI-gpt--4o--mini-green)](https://openai.com)
 [![Firebase](https://img.shields.io/badge/Firebase-Auth%2BFirestore-orange)](https://firebase.google.com)
-[![Tests](https://img.shields.io/badge/tests-45%20passed-brightgreen)](#testing)
+[![Tests](https://img.shields.io/badge/tests-153%20passed-brightgreen)](#testing)
+
+---
+
+## 내 PC에서 바로 실행하기 (가장 쉬운 방법)
+
+[Flutter SDK](https://docs.flutter.dev/get-started/install)와 Chrome 만 있으면 됩니다.
+
+| 운영체제 | 실행 |
+|---|---|
+| Windows | 저장소 폴더의 **`run-web.bat`** 를 더블클릭 → `1`(로컬) 또는 `2`(실제) 선택 |
+| macOS·Linux | `./run-web.sh` (로컬) 또는 `./run-web.sh real` (실제) |
+
+- **로컬 모드**: 서버·API 키 없이 실행합니다. 로그인·회원가입 화면부터 시작하고, 계정과 연습 기록은 이 PC 브라우저에만 저장됩니다(계정마다 기록이 따로 쌓임). AI 대신 예시 응답으로 질문 생성 → 면접 → 리포트 → 기록을 진행합니다.
+- **실제 모드**: `v_view/.env` 에 `OPENAI_API_KEY` 를 넣고 실행하면 실제 AI 질문·피드백을 받습니다 (Firebase 이메일 계정으로 로그인).
+- 처음 실행할 때는 컴파일 때문에 브라우저가 뜨기까지 1~2분 걸립니다. 끝내려면 실행 창에서 `q`.
+- 시선 분석: 브라우저에서도 카메라를 허용하면 동작합니다 (웹은 MediaPipe 사용, 처음 면접 때 얼굴 감지 모델 약 4MB 를 내려받으므로 인터넷 필요). 불러오지 못하면 "측정 불가"로 표시되고 리포트 총점에서 시선 점수를 뺍니다.
+
+## 웹에서 바로 써보기
+
+설치 없이 브라우저로 열 수 있습니다 → **https://thswjdgy.github.io/v-view/app/**
+
+- 로컬 모드입니다: 회원가입 후 예시 AI 응답으로 질문 생성 → 면접 → 리포트 → 기록까지 써 볼 수 있습니다. 계정과 기록은 방문자 브라우저에만 저장됩니다.
+- 휴대폰 크기로 보면 가장 자연스럽습니다 (PC 는 브라우저 창을 좁히거나 개발자 도구의 모바일 보기).
+- 시선 분석은 카메라를 허용하면 브라우저에서도 동작합니다 (MediaPipe Face Landmarker, 사진은 브라우저 안에서만 분석).
+- 웹앱은 기존 Pages 사이트(`docs/`) 아래 `docs/app/` 에 들어 있고, `main` 에 앱 코드가 바뀌면 자동으로 다시 빌드됩니다 (`.github/workflows/web-demo.yml`).
+
+## 빠른 시작 — 3분 안에 실행해 보기
+
+API 키나 계정 없이도 바로 돌려볼 수 있습니다. [Flutter SDK](https://docs.flutter.dev/get-started/install)만 있으면 됩니다.
+
+```bash
+git clone https://github.com/thswjdgy/v-view.git
+cd v-view/v_view
+flutter pub get
+
+# ① 로컬 모드 — 이 PC 에만 저장되는 계정으로 로그인, API 키 없이 예시 AI 응답으로 전체 흐름 체험
+flutter run -d chrome --dart-define=VVIEW_DEMO=true
+
+# ② 실제 AI 사용 — .env 에 OpenAI 키를 넣고 실행 (아래 3번 참고)
+flutter run --dart-define-from-file=.env
+```
+
+| 실행 방법 | 로그인 | AI 질문·피드백 | 시선 분석 |
+|---|---|---|---|
+| 로컬 모드 (`VVIEW_DEMO=true`) | 이 PC 계정 (브라우저에 저장) | 예시 응답 (비용 없음) | 모바일·웹 |
+| 키 없이 `flutter run` | 필요 | 기본 질문 은행 + 시선 지표 리포트로 대체 | 모바일·웹 |
+| `.env` 키와 함께 실행 | 필요 | OpenAI gpt-4o-mini | 모바일·웹 |
+
+> VS Code 를 쓰면 **실행 및 디버그** 메뉴에서 위 세 가지 실행 설정을 바로 고를 수 있습니다 (`.vscode/launch.json`).
+> 시선 분석은 Android·iOS 에서는 ML Kit, 웹에서는 MediaPipe 로 동작합니다. 웹에서 감지 모델을 불러오지 못하면 "측정 불가"로 표시됩니다.
 
 ---
 
@@ -28,7 +79,7 @@
 
 면접 준비생이 혼자서도 실전과 같은 환경에서 연습할 수 있도록:
 - **AI 맞춤 질문** — 직종·회사·자기소개서 기반으로 OpenAI gpt-4o-mini가 생성
-- **실시간 시선 분석** — ML Kit으로 카메라 응시 여부를 측정 (온디바이스)
+- **실시간 시선 분석** — 모바일은 ML Kit, 웹은 MediaPipe 로 카메라 응시 여부를 측정 (기기·브라우저 안에서만 처리)
 - **세션 피드백 리포트** — 시선 지표 + Q&A 요약 + 개선 포인트 TOP3
 - **로컬 히스토리** — Hive로 기기에 안전하게 저장, 원본 영상 저장 없음
 
@@ -38,14 +89,14 @@
 
 | # | 기능 | MVP 범위 |
 |---|---|---|
-| 1 | AI 맞춤 질문 생성 | 질문 수 3/5/7개 선택 + 꼬리 질문 자동 생성 (OpenAI gpt-4o-mini) |
-| 2 | 실시간 시선 분석 | 응시율, 분산 횟수/시간 (ML Kit, 모바일) |
-| 3 | 세션 피드백 리포트 | 시선 지표 + AI 피드백 TOP3 + 최근 5회 추이 그래프 |
-| 4 | 면접 기록 관리 | 로컬 저장, 목록/상세 조회, 삭제 |
-| 5 | 세션 설정 | 면접 유형·질문 수·타이머(1/2/3분) 선택 |
-| 6 | 타이머 / 연속 질문 | 질문별 카운트다운, 시간 초과 시 자동 넘김 |
-| 7 | 권한·오류 처리 | 카메라/마이크 상태 배너, API 실패 시 fallback 리포트 |
-| 8 | 로그인 / 회원가입 | Firebase Auth 이메일 인증 + Firestore 사용자 저장 |
+| 1 | AI 맞춤 질문 생성 | 질문 수 3/5/7개 + 꼬리 질문 자동 생성 (OpenAI gpt-4o-mini), 면접관 스타일 4종, 실패 시 기본 질문 은행 |
+| 2 | 실시간 시선 분석 | 응시율, 분산 횟수/시간 (모바일 ML Kit · 웹 MediaPipe), 얼굴 위치 가이드, 3초 이탈 시 안내·진동 |
+| 3 | 세션 피드백 리포트 | 시선 지표 + 개선 포인트 TOP3 + 질문별 AI 평가(점수·잘한 점·아쉬운 점·STAR 모범 답변) + 지난 연습 대비 비교·최근 5회 추이 |
+| 4 | 면접 기록 관리 | 로컬 저장, 목록/상세 조회, 삭제, 자주 나온 개선 포인트 태그 |
+| 5 | 세션 설정 | 자기소개서 입력/파일(PDF·Word·TXT), 면접 유형별 안내, 직무·전공 자동완성, 질문 수·타이머 선택 |
+| 6 | 타이머 / 연속 질문 | 질문별 카운트다운, 시간 초과 시 자동 넘김, 질문 읽어주기(TTS)·음성 답변(STT) |
+| 7 | 권한·오류 처리 | 시작 전 카메라 권한 확인, 네트워크 자동 재시도 1회, AI 실패 시 최소 리포트, 강제 종료 후 면접 복구 |
+| 8 | 로그인 / 회원가입 / 내 정보 | Firebase Auth 이메일 인증·비밀번호 찾기 (로컬 모드는 이 PC 계정), 계정별 기록 분리, 마이 탭에서 아이디·가입일 확인, 이름 변경, 회원 탈퇴 |
 
 > v2 범위(미구현): STT 발화 분석, 표정/감정 분석
 
@@ -55,7 +106,7 @@
 
 | 분류 | 기술 | 버전 | 선택 이유 (→ 상세 ADR) |
 |---|---|---|---|
-| Framework | Flutter | 3.38.9 | Android/iOS 단일 코드베이스 ([ADR-001](#adr-001-크로스플랫폼-프레임워크로-flutter-선택)) |
+| Framework | Flutter | 3.41 | Android/iOS 단일 코드베이스 ([ADR-001](#adr-001-크로스플랫폼-프레임워크로-flutter-선택)) |
 | Language | Dart | 3.x | AOT 컴파일, 실시간 시선 처리 적합 |
 | State | Riverpod | 2.6.1 | 컴파일 타임 안전성, 테스트 용이 ([ADR-002](#adr-002-상태-관리-라이브러리로-riverpod-선택)) |
 | Vision | ML Kit Face Detection | 0.11 | 온디바이스 처리, 개인정보 보호 |
@@ -63,7 +114,7 @@
 | Local DB | Hive | 1.1.0 | Flutter 친화적 키-값 저장 ([ADR-003](#adr-003-로컬-저장소로-hive-선택)) |
 | Auth | Firebase Auth + Firestore | 5.x | 이메일 인증, 사용자 데이터 |
 | Network | Dio | 5.8 | 인터셉터, 타임아웃 설정 용이 |
-| Env | flutter_dotenv | 5.2.1 | API 키 코드 분리 |
+| Config | `--dart-define-from-file` | — | API 키를 코드·저장소 밖 `.env` 에서 실행 시 주입 (`lib/config/app_config.dart`) |
 | Chart | fl_chart | 0.70.2 | 시선 추이 시각화 |
 
 ---
@@ -78,9 +129,9 @@
 | 도구 | 버전 | 확인 명령 |
 |---|---|---|
 | OS | Windows 11 / macOS 13+ / Linux | — |
-| Flutter SDK | 3.38.9 (stable) | `flutter --version` |
+| Flutter SDK | 3.41 (stable) | `flutter --version` |
 | Dart | 3.10+ | `dart --version` |
-| JDK | 17 | `java -version` |
+| JDK | 17 또는 21 (Gradle 8.13 은 JDK 25 미지원) | `java -version` |
 | Android SDK | compileSdk 36 / minSdk 24 (Android 7.0+) | Android Studio → SDK Manager |
 | Android NDK | 28.2.13676358 | (Gradle 자동 설치) |
 | Git | 2.x | `git --version` |
@@ -102,8 +153,8 @@ flutter pub get          # → "Got dependencies!" 출력 시 성공
 
 ### 3. 환경 변수(.env) 설정 — API 키
 
-> **보안 원칙**: API 키는 코드에 하드코딩하지 않고 `.env` 파일로만 주입합니다.
-> `.env`는 `.gitignore`에 포함되어 **절대 커밋되지 않습니다.**
+> **보안 원칙**: API 키는 코드에 하드코딩하지 않고 `.env` 파일을 실행 옵션으로 넘겨 주입합니다.
+> `.env`는 `.gitignore`에 포함되어 **절대 커밋되지 않습니다.** 키가 없어도 앱은 빌드·실행됩니다.
 
 ```bash
 # macOS / Linux
@@ -119,14 +170,17 @@ OPENAI_API_KEY=sk-proj-...
 ```
 
 > API 키 발급: [platform.openai.com](https://platform.openai.com/api-keys) → **Create new secret key**
-> `pubspec.yaml`의 `flutter.assets`에 `.env`가 등록되어 있어야 런타임에 로드됩니다.
+> 키는 `flutter run --dart-define-from-file=.env` 로 넘깁니다. 이 옵션을 빼면 키 없이 실행됩니다.
+>
+> ⚠️ 앱에 넣은 키는 빌드 결과물(APK·웹)에 포함되어 추출될 수 있습니다. 개인 테스트용 키만 쓰고,
+> 공개 배포 시에는 서버(프록시)를 거쳐 호출하도록 바꿔야 합니다.
 
 ### 4. 앱 실행
 
 ```bash
-flutter devices          # 연결된 디바이스 확인
-flutter run              # 디버그 모드 (핫 리로드 지원)
-flutter run -d <id>      # 디바이스 여러 개일 때 지정
+flutter devices                                   # 연결된 디바이스 확인
+flutter run --dart-define-from-file=.env          # 디버그 모드 (핫 리로드 지원)
+flutter run -d <id> --dart-define-from-file=.env  # 디바이스 여러 개일 때 지정
 ```
 
 | 플랫폼 | 실행 방법 |
@@ -150,7 +204,7 @@ flutter run -d <id>      # 디바이스 여러 개일 때 지정
 [1] 코드 푸시 (git push)
         ↓
 [2] CI: 정적 분석 + 테스트 게이트
-        flutter analyze  →  flutter test (45개)
+        flutter analyze  →  flutter test (153개)
         ↓ (통과 시에만 진행)
 [3] 빌드 (Build Target 선택)
         ├─ Android APK   → flutter build apk --release
@@ -165,25 +219,35 @@ flutter run -d <id>      # 디바이스 여러 개일 때 지정
            (또는 Google Play / App Store 스토어 출시)
 ```
 
+### 릴리즈 APK 내려받기 (빌드 환경 없이)
+
+`main`·`week*` 브랜치에 푸시하면 GitHub Actions 가 리눅스 서버에서 릴리즈 APK 를 만듭니다
+(`.github/workflows/release-apk.yml`). **Actions → Release APK → 최근 실행 → Artifacts** 에서 내려받으면 됩니다.
+`v1.2.0` 처럼 `v` 로 시작하는 태그를 올리면 GitHub Release 에도 첨부됩니다.
+
+- API 키는 넣지 않은 빌드입니다 (AI 맞춤 질문 대신 기본 질문 은행으로 연습).
+- 서명 Secrets(`ANDROID_KEYSTORE_BASE64` 등, 워크플로 파일 주석 참고)가 없으면 디버그 키로 서명됩니다.
+
 ### 빌드 명령어
 
 ```bash
 # 디버그 빌드 (빠른 확인)
-flutter build apk --debug
+flutter build apk --debug --dart-define-from-file=.env
 # → build/app/outputs/flutter-apk/app-debug.apk
 
-# 릴리즈 빌드
-flutter build apk --release
+# 릴리즈 빌드 (android/key.properties 가 없으면 디버그 키로 서명)
+flutter build apk --release --dart-define-from-file=.env
 # → build/app/outputs/flutter-apk/app-release.apk (약 80MB)
 
 # App Bundle (Google Play 권장 포맷)
-flutter build appbundle --release
+flutter build appbundle --release --dart-define-from-file=.env
 # → build/app/outputs/bundle/release/app-release.aab
 ```
 
 ### CI/CD 개념 (GitHub Actions 예시)
 
-`.env`는 커밋하지 않으므로, 배포 빌드 시 **CI Secrets에서 주입**합니다.
+PR·푸시마다 분석과 테스트를 자동으로 돌리는 워크플로가 저장소에 있습니다 (`.github/workflows/flutter-ci.yml`).
+아래는 배포까지 확장할 때의 예시입니다. `.env`는 커밋하지 않으므로 **CI Secrets에서 주입**합니다.
 
 ```yaml
 # .github/workflows/build.yml (개념 예시)
@@ -197,21 +261,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
-        with: { flutter-version: '3.38.9' }
+        with: { flutter-version: '3.41.4' }
       - run: cd v_view && flutter pub get
       - run: cd v_view && flutter analyze          # 정적 분석 게이트
-      - run: cd v_view && flutter test             # 테스트 게이트 (45개)
+      - run: cd v_view && flutter test             # 테스트 게이트
       - run: echo "OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}" > v_view/.env
-      - run: cd v_view && flutter build apk --release
+      - run: cd v_view && flutter build apk --release --dart-define-from-file=.env
       # → 산출 APK를 Firebase App Distribution으로 배포
 ```
 
 ### 배포 전 체크리스트
 
 - [x] `flutter analyze` — 이슈 없음
-- [x] `flutter test` — 45개 전체 통과
+- [x] `flutter test` — 153개 전체 통과
 - [x] `.env` 실제 키 설정 (미커밋 확인)
-- [x] `pubspec.yaml` 버전 (`1.0.0+1`)
+- [x] `pubspec.yaml` 버전 (`1.1.0+2`)
 - [x] AndroidManifest 권한 (CAMERA, INTERNET, RECORD_AUDIO)
 - [x] 릴리즈 서명 (`v-view-release.jks` + `key.properties`)
 - [ ] Firebase App Distribution 배포
@@ -247,7 +311,7 @@ $ flutter test
 00:00 +5: GazeAnalyzer 분산 상태가 1초 미만이면 카운트되지 않는다
 00:01 +28: InterviewNotifier nextQuestion(답변있음) — 꼬리 질문 삽입 후 isFollowUp=true
 00:01 +37: SessionInputNotifier.isValid 필수 입력 3개 모두 있을 때 isValid = true
-00:01 +45: All tests passed!     ← ✅ 45개 전체 통과
+00:08 +153: All tests passed!    ← ✅ 153개 전체 통과
 ```
 
 ### 핵심 테스트 케이스 (Unit Test)
@@ -359,7 +423,7 @@ v-view/
 │   │   │   ├── local/            #   Hive datasources (레이어 4a)
 │   │   │   └── remote/           #   OpenAI·ML Kit·Firebase (레이어 4b)
 │   │   └── theme/                # AppTheme, AppColors
-│   ├── test/                     # 단위·위젯 테스트 (45개)
+│   ├── test/                     # 단위·위젯·E2E 테스트 (153개)
 │   ├── android/ · ios/           # 플랫폼 네이티브 설정
 │   └── pubspec.yaml
 ├── docs/                         # 설계·운영 문서

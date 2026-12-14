@@ -19,6 +19,7 @@ class _FakeApiService extends Fake implements ClaudeApiService {
   Future<InterviewQuestion> generateFollowUp({
     required InterviewQuestion question,
     required String userAnswer,
+    InterviewerStyle style = InterviewerStyle.standard,
   }) async =>
       const InterviewQuestion(
         id: 'fu1',
@@ -28,11 +29,12 @@ class _FakeApiService extends Fake implements ClaudeApiService {
       );
 
   @override
-  Future<List<ImprovementPoint>> generateFeedback({
+  Future<AiFeedback> generateFeedback({
     required List<QuestionAnswer> qaList,
     required GazeMetrics gazeMetrics,
+    InterviewerStyle style = InterviewerStyle.standard,
   }) async =>
-      [];
+      const AiFeedback(improvements: []);
 }
 
 ProviderContainer makeContainer() => ProviderContainer(
@@ -195,6 +197,62 @@ void main() {
       final state = c.read(interviewProvider);
       expect(state.questions.length, 2); // 꼬리 질문 미삽입
       expect(state.currentIndex, 1);
+    });
+  });
+
+  group('InterviewNotifier — 단일 질문 연습', () {
+    test('practiceSingle(1) 후 질문 목록은 해당 질문 1개, index 0', () async {
+      final c = makeContainer();
+      await c.read(interviewProvider.notifier).start(_testInput);
+      c.read(interviewProvider.notifier).practiceSingle(1);
+      final state = c.read(interviewProvider);
+      expect(state.questions.length, 1);
+      expect(state.currentQuestion?.id, 'q2');
+      expect(state.currentIndex, 0);
+      expect(state.isLastQuestion, true);
+      expect(state.phase, InterviewPhase.inProgress);
+    });
+
+    test('범위를 벗어난 index 는 무시된다', () async {
+      final c = makeContainer();
+      await c.read(interviewProvider.notifier).start(_testInput);
+      c.read(interviewProvider.notifier).practiceSingle(5);
+      expect(c.read(interviewProvider).questions.length, 2);
+    });
+  });
+
+  group('InterviewNotifier — 답변 시간 기록', () {
+    test('질문에 머문 초(elapsed - questionStartedAt)가 answerDurations 에 저장', () async {
+      final c = makeContainer();
+      final n = c.read(interviewProvider.notifier);
+      await n.start(_testInput);
+      n.resetTimer(120);
+      n.tickTimer();
+      n.tickTimer();
+      n.tickTimer(); // 3초 경과
+      await n.nextQuestion(''); // 빈 답변 → 꼬리 질문 없이 q2 로
+      final state = c.read(interviewProvider);
+      expect(state.answerDurations['q1'], 3);
+      expect(state.questionStartedAt, 3);
+      expect(state.currentQuestionSeconds, 0);
+    });
+
+    test('두 번째 질문의 시간은 이전 질문과 독립적으로 계산', () async {
+      final c = makeContainer();
+      final n = c.read(interviewProvider.notifier);
+      await n.start(_testInput);
+      n.tickTimer();
+      n.tickTimer();
+      await n.nextQuestion('');
+      n.tickTimer();
+      n.tickTimer();
+      n.tickTimer();
+      n.tickTimer();
+      await n.nextQuestion('');
+      final state = c.read(interviewProvider);
+      expect(state.answerDurations['q1'], 2);
+      expect(state.answerDurations['q2'], 4);
+      expect(state.phase, InterviewPhase.finished);
     });
   });
 }
